@@ -70,12 +70,17 @@ Na Hubros, quem define o preço é o espaço, e você vê o valor da hora antes 
 
 ## Por hora, por diária ou mensal: as diferenças
 
-| | Por hora | Por diária | Mensal fixo |
-|---|---|---|---|
-| Compromisso | Só as horas reservadas | Um dia por vez | Contrato e prazo |
-| Custo fixo | Nenhum | Nenhum | Aluguel todo mês |
-| Flexibilidade | Alta | Média | Baixa |
-| Pra quem serve | Agenda presencial pequena ou variável | Quem concentra os pacientes num dia | Agenda cheia no mesmo lugar |
+<div class="hb hb-scroll">
+<table class="hb-table">
+  <thead><tr><th></th><th>Por hora</th><th>Por diária</th><th>Mensal fixo</th></tr></thead>
+  <tbody>
+    <tr><td>Compromisso</td><td>Só as horas reservadas</td><td>Um dia por vez</td><td>Contrato e prazo</td></tr>
+    <tr><td>Custo fixo</td><td>Nenhum</td><td>Nenhum</td><td>Aluguel todo mês</td></tr>
+    <tr><td>Flexibilidade</td><td>Alta</td><td>Média</td><td>Baixa</td></tr>
+    <tr><td>Pra quem serve</td><td>Agenda presencial pequena ou variável</td><td>Quem concentra os pacientes num dia</td><td>Agenda cheia no mesmo lugar</td></tr>
+  </tbody>
+</table>
+</div>
 
 ## Como reservar um consultório por hora na Hubros
 

@@ -38,6 +38,24 @@ export const FIELD_LIMITS = {
 }
 export const MAX_METADATA_BYTES = 2048
 
+// "Como você conheceu a Hubros?". Os valores são os mesmos que o PreSignUp (lambda-register-user)
+// aceita. `detail` é a pergunta do campo opcional de texto que aparece para aquela resposta.
+export const HEARD_FROM = [
+    { value: 'instagram', label: 'Instagram' },
+    { value: 'facebook', label: 'Facebook' },
+    { value: 'tiktok', label: 'TikTok' },
+    { value: 'linkedin', label: 'LinkedIn' },
+    { value: 'anuncio', label: 'Anúncio', detail: 'Onde você viu o anúncio?' },
+    { value: 'google', label: 'Pesquisa no Google' },
+    { value: 'whatsapp', label: 'WhatsApp' },
+    { value: 'indicacao', label: 'Indicação de alguém', detail: 'Quem indicou?' },
+    { value: 'contato_hubros', label: 'A Hubros entrou em contato comigo' },
+    { value: 'evento', label: 'Evento', detail: 'Qual evento?' },
+    { value: 'outro', label: 'Outro', detail: 'Conte onde foi' },
+]
+export const HEARD_DETAIL_MAX = 80
+const ENTRY_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'click', 'referrer', 'landing']
+
 export const UFS = [
     'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
     'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
@@ -113,6 +131,7 @@ export function validateAccountStep(form) {
     else if (sameName(form.fullName, form.name)) errors.fullName = 'Está igual ao nome do espaço. Volte e coloque o nome do espaço (ex.: Consultório Juliana Martha).'
     if (!isValidEmail(form.email)) errors.email = 'Informe um e-mail válido.'
     if (!isValidPhone(form.phone)) errors.phone = 'Informe o WhatsApp com DDD.'
+    if (!HEARD_FROM.some((o) => o.value === form.heardFrom)) errors.heardFrom = 'Conte como você conheceu a Hubros.'
     const pwd = passwordError(form.password)
     if (pwd) errors.password = pwd
     if (!form.acceptTerms) errors.acceptTerms = 'É preciso aceitar os Termos e a Política de Privacidade.'
@@ -146,7 +165,29 @@ export function buildSpace(form) {
     return Object.fromEntries(Object.entries(space).filter(([, v]) => v !== ''))
 }
 
-export function buildSignUpRequest({ clientId, form, turnstileToken }) {
+// O que o site anotou na entrada (public/origem.js). Sem armazenamento, devolve vazio.
+export function readEntryOrigin(storage) {
+    try {
+        const data = JSON.parse((storage || window.sessionStorage).getItem('hubros_origem'))
+        return data && typeof data === 'object' ? data : {}
+    } catch {
+        return {}
+    }
+}
+
+// Resposta da pessoa + rastro da entrada. Só strings curtas.
+export function buildOrigin(form, entry = {}) {
+    const option = HEARD_FROM.find((o) => o.value === form.heardFrom)
+    const origin = {
+        heardFrom: option ? option.value : '',
+        // Só vale o texto da resposta que mostra o campo (trocar de opção descarta o que foi digitado).
+        detail: option && option.detail ? trimTo(form.heardDetail, HEARD_DETAIL_MAX) : '',
+        ...Object.fromEntries(ENTRY_KEYS.map((key) => [key, typeof entry[key] === 'string' ? trimTo(entry[key], 80) : ''])),
+    }
+    return Object.fromEntries(Object.entries(origin).filter(([, v]) => v !== ''))
+}
+
+export function buildSignUpRequest({ clientId, form, turnstileToken, entry }) {
     const spaceJson = JSON.stringify(buildSpace(form))
     if (new TextEncoder().encode(spaceJson).length > MAX_METADATA_BYTES) {
         throw new Error('Dados do espaço grandes demais.')
@@ -161,7 +202,7 @@ export function buildSignUpRequest({ clientId, form, turnstileToken }) {
             { Name: 'name', Value: String(form.fullName).trim() },
         ],
         // O PreSignUp só guarda o espaço se vier esta marca (os apps não a mandam).
-        ClientMetadata: { source: SITE_SOURCE, space: spaceJson },
+        ClientMetadata: { source: SITE_SOURCE, space: spaceJson, origin: JSON.stringify(buildOrigin(form, entry)) },
         ...(turnstileToken ? { ValidationData: [{ Name: 'turnstileToken', Value: turnstileToken }] } : {}),
     }
 }

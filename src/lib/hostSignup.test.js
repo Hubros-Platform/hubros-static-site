@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 
 import {
-    AMBIENTES, CATEGORIES, MAX_METADATA_BYTES, SITE_SOURCE, SUBCATEGORIES, UFS, buildSignUpRequest, buildSpace, isValidEmail,
+    AMBIENTES, CATEGORIES, HEARD_FROM, buildOrigin, readEntryOrigin, MAX_METADATA_BYTES, SITE_SOURCE, SUBCATEGORIES, UFS, buildSignUpRequest, buildSpace, isValidEmail,
     isValidPhone, lookupCep, mapAuthError, maskCep, maskPhone, onlyDigits, passwordError,
     validateAccountStep, validateSpaceStep,
 } from './hostSignup.js'
@@ -15,7 +15,7 @@ const spaceForm = {
 }
 const accountForm = {
     fullName: 'Ana Souza', email: ' Ana@Example.COM ', phone: '(11) 98765-4321',
-    password: 'Senha1234', acceptTerms: true,
+    password: 'Senha1234', heardFrom: 'instagram', acceptTerms: true,
 }
 const form = { ...spaceForm, ...accountForm }
 
@@ -80,7 +80,7 @@ test('validação dos passos devolve um erro por campo inválido', () => {
     assert.ok(validateSpaceStep({ ...spaceForm, state: 'XX' }).state)
     assert.deepEqual(validateAccountStep(accountForm), {})
     assert.deepEqual(Object.keys(validateAccountStep({})).sort(),
-        ['acceptTerms', 'email', 'fullName', 'password', 'phone'])
+        ['acceptTerms', 'email', 'fullName', 'heardFrom', 'password', 'phone'])
     assert.ok(validateAccountStep({ ...accountForm, acceptTerms: false }).acceptTerms)
     // nome da pessoa igual ao do espaço (autopreenchimento do navegador)
     assert.ok(validateAccountStep({ ...accountForm, name: 'Juliana Martha', fullName: 'juliána  martha ' }).fullName)
@@ -158,4 +158,50 @@ test('lookupCep', async () => {
     assert.equal(await lookupCep('99999999', async () => ({ ok: true, json: async () => ({ erro: true }) })), null)
     assert.equal(await lookupCep('01310100', async () => ({ ok: false })), null)
     assert.equal(await lookupCep('01310100', async () => { throw new TypeError('offline') }), null)
+})
+
+test('como conheceu é obrigatório e só aceita as opções da lista', () => {
+    assert.ok(validateAccountStep({ ...form, heardFrom: '' }).heardFrom)
+    assert.ok(validateAccountStep({ ...form, heardFrom: 'inventado' }).heardFrom)
+    for (const { value } of HEARD_FROM) assert.equal(validateAccountStep({ ...form, heardFrom: value }).heardFrom, undefined)
+})
+
+test('a origem junta a resposta e o rastro da entrada, sem campos estranhos', () => {
+    const entry = { utm_source: 'ig', click: 'meta', landing: '/espacos/', intruso: 'x', referrer: 42 }
+    assert.deepEqual(buildOrigin({ ...form, heardFrom: 'indicacao', heardDetail: '  Maria  ' }, entry),
+        { heardFrom: 'indicacao', detail: 'Maria', utm_source: 'ig', click: 'meta', landing: '/espacos/' })
+    // Texto digitado para outra opção não vai junto.
+    assert.deepEqual(buildOrigin({ ...form, heardDetail: 'Maria' }), { heardFrom: 'instagram' })
+    const request = buildSignUpRequest({ clientId: 'c', form, entry })
+    assert.equal(JSON.parse(request.ClientMetadata.origin).utm_source, 'ig')
+    assert.ok(!request.ClientMetadata.space.includes('heardFrom'))
+})
+
+test('origem.js anota a entrada uma vez só, e a leitura aguenta armazenamento quebrado', () => {
+    const script = readFileSync(new URL('../../public/origem.js', import.meta.url), 'utf8')
+    const store = new Map()
+    const sessionStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
+    const run = (search, referrer, pathname = '/') => new Function('sessionStorage', 'location', 'document', script)(
+        sessionStorage, { search, pathname, hostname: 'hubros.com.br' }, { referrer })
+
+    run('?utm_source=ig&utm_campaign=hosts&fbclid=abc123', 'https://l.instagram.com/x?y=1', '/espacos/')
+    run('?utm_source=outro', 'https://www.google.com/', '/cadastrar-espaco/')
+    const entry = readEntryOrigin(sessionStorage)
+    assert.deepEqual(entry, { utm_source: 'ig', utm_campaign: 'hosts', click: 'meta', referrer: 'l.instagram.com', landing: '/espacos/' })
+
+    store.clear()
+    run('', 'https://www.hubros.com.br/sobre/')
+    assert.deepEqual(readEntryOrigin(sessionStorage), { landing: '/' })
+    assert.deepEqual(readEntryOrigin({ getItem: () => 'não é json' }), {})
+    assert.deepEqual(readEntryOrigin({ getItem: () => null }), {})
+})
+
+test('o backend aceita e rotula todas as opções de "como conheceu"', () => {
+    const dir = new URL('../../../back_end/lambda-register-user/', import.meta.url)
+    if (!existsSync(dir)) return // fora da máquina de desenvolvimento
+    const triggers = readFileSync(new URL('cognito_triggers.py', dir), 'utf8')
+    const accepted = triggers.match(/HEARD_FROM = \(([^)]*)\)/)[1].match(/[a-z_]+/g)
+    const labels = readFileSync(new URL('crm_webhook.py', dir), 'utf8').match(/HEARD_LABEL = \{([^}]*)\}/)[1]
+    assert.deepEqual(accepted, HEARD_FROM.map((o) => o.value))
+    for (const { value } of HEARD_FROM) assert.ok(labels.includes(`'${value}':`), value)
 })

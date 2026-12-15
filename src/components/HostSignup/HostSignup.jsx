@@ -9,8 +9,8 @@ import {
 import { confirmSignUp, resendConfirmationCode, signUp } from '../../lib/cognito'
 import { trackPixel } from '../../lib/metaPixel'
 import {
-    AMBIENTES, CATEGORIES, FIELD_LIMITS, SUBCATEGORIES, UFS, buildSignUpRequest, lookupCep, mapAuthError, maskCep, maskPhone,
-    normalizeEmail, validateAccountStep, validateSpaceStep,
+    AMBIENTES, CATEGORIES, FIELD_LIMITS, HEARD_DETAIL_MAX, HEARD_FROM, SUBCATEGORIES, UFS, buildSignUpRequest, lookupCep,
+    mapAuthError, maskCep, maskPhone, normalizeEmail, readEntryOrigin, validateAccountStep, validateSpaceStep,
 } from '../../lib/hostSignup'
 
 const WAITLIST_URL = '/lista-de-espera/?role=host'
@@ -19,7 +19,7 @@ const STEPS = ['Seu espaço', 'Sua conta', 'Confirmação']
 
 const EMPTY_FORM = {
     name: '', categoria: '', subcategoria: '', ambiente: '', zipCode: '', street: '', number: '', complement: '', district: '',
-    city: '', state: '', fullName: '', email: '', phone: '', password: '', acceptTerms: false,
+    city: '', state: '', fullName: '', email: '', phone: '', password: '', heardFrom: '', heardDetail: '', acceptTerms: false,
 }
 
 // O erro fica ligado ao campo (aria-invalid + aria-describedby) para o leitor de tela anunciar.
@@ -160,7 +160,7 @@ function HostSignupForm() {
         setLoading(true)
         setApiError('')
         try {
-            const request = buildSignUpRequest({ clientId: COGNITO_WEB_CLIENT_ID, form, turnstileToken })
+            const request = buildSignUpRequest({ clientId: COGNITO_WEB_CLIENT_ID, form, turnstileToken, entry: readEntryOrigin() })
             await signUp(request, clientOptions)
             trackPixel('Lead', { content_name: 'cadastro-host' })
             setNotice(`Enviamos um código de 6 dígitos para ${email}.`)
@@ -215,6 +215,7 @@ function HostSignupForm() {
 
     const stepIndex = { space: 0, account: 1, code: 2 }[step]
     const spaceName = form.name || 'seu espaço'
+    const heardDetail = HEARD_FROM.find((o) => o.value === form.heardFrom)?.detail
 
     const progress = (
         <ol className="hs-progress" aria-label="Etapas do cadastro">
@@ -396,6 +397,18 @@ function HostSignupForm() {
                                     <input id="password" name="password" type="password" className="hs-input" value={form.password} onChange={onChange}
                                         autoComplete="new-password" />
                                 </Field>
+                                <Field id="heardFrom" label="Como você conheceu a Hubros?" error={errors.heardFrom}>
+                                    <select id="heardFrom" name="heardFrom" className="hs-input hs-select" value={form.heardFrom} onChange={onChange}>
+                                        <option value="">Selecione</option>
+                                        {HEARD_FROM.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                                    </select>
+                                </Field>
+                                {heardDetail && (
+                                    <Field id="heardDetail" label={heardDetail} optional>
+                                        <input id="heardDetail" name="heardDetail" className="hs-input" value={form.heardDetail} onChange={onChange}
+                                            maxLength={HEARD_DETAIL_MAX} autoComplete="off" />
+                                    </Field>
+                                )}
                                 <label className="hs-consent">
                                     <input type="checkbox" name="acceptTerms" checked={form.acceptTerms} onChange={onChange}
                                         aria-invalid={errors.acceptTerms ? true : undefined} />

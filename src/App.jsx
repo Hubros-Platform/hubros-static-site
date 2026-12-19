@@ -26,6 +26,9 @@ import CookieConsent from './components/Legal/CookieConsent'
 import Footer from './components/Footer/Footer'
 import BlogIndex from './components/Blog/BlogIndex'
 import BlogPost from './components/Blog/BlogPost'
+import BeAmbassador from './components/Ambassador/BeAmbassador'
+import AmbassadorPanel from './components/Ambassador/AmbassadorPanel'
+import AmbassadorLanding from './components/Ambassador/AmbassadorLanding'
 
 const ORG_SCHEMA = {
     '@context': 'https://schema.org',
@@ -181,6 +184,17 @@ function App() {
                             <HostSignup />
                         </>
                     } />
+                    {/* Programa de Embaixadores. Nenhuma das três está no prerender nem no sitemap de propósito:
+                        /embaixador (área logada) e /a/<CODIGO> (link do embaixador) são páginas de uso, noindex;
+                        /seja-embaixador entra no prerender e no sitemap só no lançamento do programa. */}
+                    <Route path="/seja-embaixador" element={
+                        <>
+                            <Seo path="/seja-embaixador/" title="Seja embaixador da Hubros | Comissão por reserva" description="Indique a Hubros para a sua audiência e receba uma comissão sobre as reservas dos clientes que você trouxer." />
+                            <BeAmbassador />
+                        </>
+                    } />
+                    <Route path="/embaixador" element={<AmbassadorPanel />} />
+                    <Route path="/a/:code" element={<AmbassadorLanding />} />
                 </Routes>
             </main>
             <Footer />

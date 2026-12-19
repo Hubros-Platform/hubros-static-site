@@ -40,3 +40,16 @@ export const confirmSignUp = ({ clientId, email, code }, options) =>
 
 export const resendConfirmationCode = ({ clientId, email }, options) =>
     call('ResendConfirmationCode', { ClientId: clientId, Username: email }, options)
+
+// Login por e-mail e senha (só com um app client que tenha ALLOW_USER_PASSWORD_AUTH; ver config/affiliates.js).
+// Devolve { IdToken, AccessToken, RefreshToken, ExpiresIn } em AuthenticationResult.
+export const initiateAuth = ({ clientId, email, password }, options) =>
+    call('InitiateAuth', {
+        AuthFlow: 'USER_PASSWORD_AUTH', ClientId: clientId,
+        AuthParameters: { USERNAME: email, PASSWORD: password },
+    }, options)
+
+export const refreshAuth = ({ clientId, refreshToken }, options) =>
+    call('InitiateAuth', {
+        AuthFlow: 'REFRESH_TOKEN_AUTH', ClientId: clientId, AuthParameters: { REFRESH_TOKEN: refreshToken },
+    }, options)

@@ -9,7 +9,7 @@
         "build:nossg": "vite build",
         "prerender": "node scripts/prerender.mjs",
         "preview": "vite preview",
-        "test": "node --test src/lib/hostSignup.test.js src/lib/cognito.test.js"
+        "test": "node --test src/lib/hostSignup.test.js src/lib/cognito.test.js src/lib/affiliates.test.js"
     },
     "dependencies": {
         "@types/three": "^0.184.1",

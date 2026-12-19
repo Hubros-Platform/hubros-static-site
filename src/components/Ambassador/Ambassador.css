@@ -1,0 +1,61 @@
+/* Programa de Embaixadores no site. Reaproveita os campos e cartões do cadastro de espaço (hs-*). */
+@import '../HostSignup/HostSignup.css';
+
+.am-page { padding: calc(var(--nav-height) + clamp(2.5rem, 1.5rem + 3vw, 4.5rem)) 0 clamp(5rem, 4rem + 4vw, 8rem); }
+.am-wrap { max-width: 980px; margin: 0 auto; padding: 0 1.25rem; }
+.am-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 2.5rem; }
+.am-step { padding-top: 1.1rem; border-top: 2px solid var(--color-ink-dark); }
+.am-step__n { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.am-step h3 { font-size: 1.125rem; letter-spacing: -.02em; margin: .35rem 0 .4rem; }
+.am-step p { color: var(--color-text-secondary); line-height: 1.55; }
+.am-rules { margin-top: 2.5rem; }
+.am-rules li { padding: .8rem 0; border-bottom: 1px solid var(--color-line); color: var(--color-text-secondary); line-height: 1.55; }
+.am-rules li strong { color: var(--color-text-primary); }
+.am-cta { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; margin-top: 2.25rem; }
+.am-note { margin-top: 1rem; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+
+/* Abas e blocos do painel */
+.am-tabs { display: flex; gap: .25rem; flex-wrap: wrap; margin: 2rem auto 0; max-width: 980px; border-bottom: 1px solid var(--color-line); }
+.am-tab {
+    min-height: 44px; padding: 0 1rem; background: none; border: 0; border-bottom: 2px solid transparent;
+    font: inherit; font-weight: 600; color: var(--color-text-secondary); cursor: pointer;
+}
+.am-tab[aria-selected="true"] { color: var(--color-text-primary); border-bottom-color: var(--color-ink-dark); }
+.am-tab:focus-visible { outline: 2px solid var(--color-ink-dark); outline-offset: -2px; }
+.am-code {
+    display: inline-flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+    padding: .6rem 1rem; border-radius: 14px; background: #fff; border: 1px solid rgba(11, 11, 12, .16);
+}
+.am-code strong { font-size: 1.5rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.am-badge { display: inline-block; padding: .2rem .65rem; border-radius: 999px; font-size: var(--font-size-sm); font-weight: 700; background: rgba(11, 11, 12, .07); }
+.am-badge--ok { background: var(--color-ink-dark); color: var(--color-gold); }
+.am-badge--bad { background: rgba(154, 52, 18, .1); color: #9A3412; }
+
+/* Números */
+.am-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.25rem 1.5rem; margin-top: 1.5rem; }
+.am-stat { border-top: 2px solid var(--color-ink-dark); padding-top: .6rem; }
+.am-stat__v { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.am-stat__l { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.am-table-wrap { overflow-x: auto; margin-top: 1.25rem; }
+.am-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.am-table th { text-align: left; font-weight: 700; padding: .6rem .5rem; border-bottom: 2px solid var(--color-ink-dark); white-space: nowrap; }
+.am-table td { padding: .6rem .5rem; border-bottom: 1px solid var(--color-line); }
+.am-table .num { text-align: right; }
+.am-daily { display: flex; align-items: flex-end; gap: 3px; height: 96px; margin: 1.25rem 0 2rem; }
+.am-daily__bar { flex: 1; min-width: 3px; background: var(--color-ink-dark); border-radius: 2px 2px 0 0; opacity: .85; }
+.am-section + .am-section { margin-top: 2.25rem; padding-top: 2rem; border-top: 1px solid var(--color-line); }
+.am-section h2 { font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: .75rem; }
+.am-inline { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.am-link-out { font-family: ui-monospace, Menlo, monospace; font-size: .9rem; word-break: break-all; }
+.am-socials { display: grid; grid-template-columns: 1fr 1.4fr .8fr auto; gap: .75rem; align-items: end; }
+.am-socials + .am-socials { margin-top: .75rem; }
+
+/* Página do link /a/<CODIGO>/ */
+.am-landing { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 6rem 1.25rem 3rem; }
+.am-landing .hs-card { text-align: center; }
+.am-landing h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.5rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; margin: 1rem 0 .75rem; text-wrap: balance; }
+
+@media (max-width: 760px) {
+    .am-steps { grid-template-columns: 1fr; }
+    .am-socials { grid-template-columns: 1fr 1fr; }
+}

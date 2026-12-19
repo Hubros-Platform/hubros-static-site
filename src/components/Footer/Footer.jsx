@@ -73,6 +73,7 @@ export default function Footer() {
                             <li><Link to="/sobre" className="footer__link">Sobre Nós</Link></li>
                             <li><Link to="/blog" className="footer__link">Blog</Link></li>
                             <li><Link to="/trabalhe-conosco" className="footer__link">Trabalhe Conosco</Link></li>
+                            <li><Link to="/seja-embaixador" className="footer__link">Seja embaixador</Link></li>
                         </ul>
                     </div>
                 </div>

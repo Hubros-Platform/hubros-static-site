@@ -6,6 +6,7 @@ import {
     formatBRL, getToken, isFirstToday, normalizeCode, rate, readRememberedCode, readSession, rememberCode, saveSession,
     validateCpf, validateRequest, validateWallet, walletState, SESSION_KEY,
 } from './affiliates.js'
+import * as a2 from './affiliates.js'
 
 const memory = () => {
     const data = new Map()
@@ -192,4 +193,30 @@ test('simulador: mesma conta da lambda-payments', () => {
     // entrada ruim não quebra
     assert.equal(simulateSplit({ amount: 'x' }).total, 0)
     assert.equal(simulateSplit({ amount: 100, perMonth: -3 }).monthly, 0)
+})
+
+test('login social: URL do Cognito com PKCE e leitura do retorno', async () => {
+    const url = new URL(a2.buildAuthorizeUrl({ domain: 'https://auth.hubros.com.br', clientId: 'c1', redirectUri: 'https://hubros.com.br/embaixador/', provider: 'Google', challenge: 'ch', state: 'st' }))
+    assert.equal(url.pathname, '/oauth2/authorize')
+    assert.equal(url.searchParams.get('identity_provider'), 'Google')
+    assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
+    assert.equal(url.searchParams.get('redirect_uri'), 'https://hubros.com.br/embaixador/')
+    assert.deepEqual(a2.parseCallback('?code=abc&state=st'), { code: 'abc', state: 'st' })
+    assert.equal(a2.parseCallback('?error=invalid_request&error_description=PreSignUp+failed+Already+found+an+entry+for+username').retry, true)
+    assert.equal(a2.parseCallback('?error=access_denied').retry, false)
+    assert.equal(a2.parseCallback(''), null)
+})
+
+test('login social: troca o code, confere o state e grava a sessão', async () => {
+    const store = new Map(); const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }
+    const opts = { storage, domain: 'https://auth.x', clientId: 'c1', redirectUri: 'https://r/' }
+    const url = new URL(await a2.startSocialLogin('Google', opts))
+    const state = url.searchParams.get('state')
+    let sent
+    const fetchImpl = async (u, init) => { sent = { u, body: new URLSearchParams(init.body) }; return { ok: true, json: async () => ({ id_token: 'id', refresh_token: 'rf', expires_in: 3600 }) } }
+    const s = await a2.finishSocialLogin(storage, { code: 'abc', state }, { ...opts, fetchImpl, now: 0 })
+    assert.equal(sent.u, 'https://auth.x/oauth2/token')
+    assert.equal(sent.body.get('code_verifier').length > 40, true)
+    assert.equal(s.idToken, 'id'); assert.equal(s.refreshToken, 'rf'); assert.equal(s.expiresAt, 3600000)
+    await assert.rejects(a2.finishSocialLogin(storage, { code: 'abc', state }, { ...opts, fetchImpl }))   // pkce já usado
 })

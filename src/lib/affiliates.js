@@ -303,3 +303,26 @@ export function mapLoginError(error) {
         default: return 'Não foi possível entrar. Tente de novo.'
     }
 }
+
+// ── Simulador da página pública (/seja-embaixador/) ──────────────────────────
+// Mesma conta da lambda-payments (`commission_cents`): comissão = total × percentual, truncada, limitada para a
+// Hubros ficar com pelo menos `minHubrosPercent` do total. O host recebe total − taxa da Hubros, com ou sem
+// embaixador. Só exemplo: a taxa real depende do plano do host e o percentual do embaixador está no aceite.
+export const SIM_DEFAULTS = Object.freeze({ feePercent: 15, percent: 5, minHubrosPercent: 5 })
+
+export function simulateSplit({ amount, perMonth = 1, feePercent = SIM_DEFAULTS.feePercent, percent = SIM_DEFAULTS.percent,
+    minHubrosPercent = SIM_DEFAULTS.minHubrosPercent } = {}) {
+    const cents = Math.max(0, Math.round(Number(amount) * 100) || 0)
+    const fee = Math.round(cents * feePercent / 100)
+    const wanted = Math.floor(cents * percent / 100)
+    const cap = fee - Math.ceil(cents * minHubrosPercent / 100)
+    const commission = Math.max(0, Math.min(wanted, cap))
+    const n = Math.max(0, Math.floor(Number(perMonth) || 0))
+    return {
+        host: (cents - fee) / 100,
+        hubros: (fee - commission) / 100,
+        ambassador: commission / 100,
+        total: cents / 100,
+        monthly: (commission * n) / 100,
+    }
+}

@@ -9,6 +9,7 @@ import Spaces from './components/Spaces/Spaces'
 import Features from './components/Features/Features'
 import HowItWorks from './components/HowItWorks/HowItWorks'
 import ForHosts from './components/ForHosts/ForHosts'
+import AmbassadorBand from './components/AmbassadorBand/AmbassadorBand'
 // Depoimentos ocultos temporariamente na home (26/08/2026).
 // import Testimonials from './components/Testimonials/Testimonials'
 import Waitlist from './components/Waitlist/Waitlist'
@@ -121,6 +122,7 @@ function App() {
                             <Features />
                             <HowItWorks />
                             <ForHosts />
+                            <AmbassadorBand />
                             {/* <Testimonials /> */}
                             <FAQ />
                             <CTA />

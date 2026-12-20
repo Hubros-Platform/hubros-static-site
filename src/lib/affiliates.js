@@ -293,6 +293,60 @@ export async function getToken(storage, { fetchImpl, now = Date.now() } = {}) {
     }
 }
 
+// ── Entrar com Google ou Apple (domínio do Cognito, code + PKCE) ──────────────
+// A conta é a mesma dos apps: o gatilho de pré-cadastro junta Google/Apple à conta de e-mail e senha.
+// Logo depois de juntar, o Cognito pode recusar esse 1º login ("Already found an entry"): tentamos de novo 1x.
+export const SOCIAL_PROVIDERS = { google: 'Google', apple: 'SignInWithApple' }
+const PKCE_KEY = 'hubros_embaixador_pkce'
+
+const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+
+export function buildAuthorizeUrl({ domain, clientId, redirectUri, provider, challenge, state }) {
+    const q = new URLSearchParams({
+        identity_provider: provider, client_id: clientId, response_type: 'code', scope: 'openid email profile',
+        redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: 'S256', state,
+    })
+    return `${domain}/oauth2/authorize?${q}`
+}
+
+/** Lê o retorno do Cognito na URL: { code, state } | { error, retry } | null (não é retorno). */
+export function parseCallback(search) {
+    const q = new URLSearchParams(search)
+    if (q.get('code')) return { code: q.get('code'), state: q.get('state') || '' }
+    if (q.get('error')) {
+        const description = q.get('error_description') || ''
+        return { error: q.get('error'), description, retry: /already found an entry/i.test(description) }
+    }
+    return null
+}
+
+export async function startSocialLogin(provider, { storage, domain, clientId, redirectUri, cryptoImpl = globalThis.crypto, retried = false } = {}) {
+    const verifier = b64url(cryptoImpl.getRandomValues(new Uint8Array(32)))
+    const challenge = b64url(await cryptoImpl.subtle.digest('SHA-256', new TextEncoder().encode(verifier)))
+    const state = b64url(cryptoImpl.getRandomValues(new Uint8Array(16)))
+    storage.setItem(PKCE_KEY, JSON.stringify({ verifier, state, provider, retried }))
+    return buildAuthorizeUrl({ domain, clientId, redirectUri, provider, challenge, state })
+}
+
+export function readPkce(storage) {
+    try { return JSON.parse(storage.getItem(PKCE_KEY) || 'null') } catch { return null }
+}
+export const clearPkce = (storage) => storage.removeItem(PKCE_KEY)
+
+/** Troca o code pelos tokens e grava a sessão no mesmo formato do login por senha. */
+export async function finishSocialLogin(storage, { code, state }, { domain, clientId, redirectUri, fetchImpl = fetch, now = Date.now() } = {}) {
+    const pkce = readPkce(storage)
+    clearPkce(storage)
+    if (!pkce || pkce.state !== state) throw new Error('O login expirou. Tente entrar de novo.')
+    const res = await fetchImpl(`${domain}/oauth2/token`, {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'authorization_code', client_id: clientId, code, redirect_uri: redirectUri, code_verifier: pkce.verifier }).toString(),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.id_token) throw new Error('Não foi possível entrar. Tente de novo.')
+    return saveSession(storage, { AuthenticationResult: { IdToken: data.id_token, RefreshToken: data.refresh_token, ExpiresIn: data.expires_in } }, now)
+}
+
 export function mapLoginError(error) {
     if (!error || error.name !== 'CognitoError') return 'Sem conexão. Verifique a internet e tente de novo.'
     switch (error.code) {

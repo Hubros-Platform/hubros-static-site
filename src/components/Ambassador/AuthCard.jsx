@@ -2,18 +2,44 @@ import { useState } from 'react'
 import { COGNITO_REGION, COGNITO_WEB_CLIENT_ID } from '../../config/hostSignup'
 import { confirmSignUp, resendConfirmationCode, signUp, CognitoError } from '../../lib/cognito'
 import { isValidEmail, mapAuthError, normalizeEmail, passwordError } from '../../lib/hostSignup'
-import { mapLoginError, signIn } from '../../lib/affiliates'
+import { mapLoginError, signIn, SOCIAL_PROVIDERS, startSocialLogin } from '../../lib/affiliates'
+import { COGNITO_AUTH_DOMAIN, COGNITO_WEB_LOGIN_CLIENT_ID, SOCIAL_REDIRECT_URI } from '../../config/affiliates'
 import Field from './Field'
 
 const region = { region: COGNITO_REGION }
 
 // Entrar, criar conta (conta comum da Hubros, a mesma dos apps) e confirmar o e-mail.
 // Não cria espaço rascunho: o cadastro vai sem a marca do cadastro de host.
-export default function AuthCard({ onSignedIn }) {
+export async function goSocial(provider, retried = false) {
+    const url = await startSocialLogin(provider, {
+        storage: window.sessionStorage, domain: COGNITO_AUTH_DOMAIN, clientId: COGNITO_WEB_LOGIN_CLIENT_ID,
+        redirectUri: SOCIAL_REDIRECT_URI, retried,
+    })
+    window.location.assign(url)
+}
+
+function SocialButtons({ onError }) {
+    const click = (provider) => goSocial(provider).catch(() => onError('Não foi possível abrir o login. Tente de novo.'))
+    return (
+        <div className="am-social">
+            <button type="button" className="am-social__btn" onClick={() => click(SOCIAL_PROVIDERS.google)}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+                Entrar com Google
+            </button>
+            <button type="button" className="am-social__btn" onClick={() => click(SOCIAL_PROVIDERS.apple)}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
+                Entrar com Apple
+            </button>
+            <p className="am-social__or"><span>ou com e-mail e senha</span></p>
+        </div>
+    )
+}
+
+export default function AuthCard({ onSignedIn, initialError = '' }) {
     const [mode, setMode] = useState('login')   // login | signup | confirm
     const [form, setForm] = useState({ name: '', email: '', password: '', code: '' })
     const [errors, setErrors] = useState({})
-    const [formError, setFormError] = useState('')
+    const [formError, setFormError] = useState(initialError)
     const [loading, setLoading] = useState(false)
     const [info, setInfo] = useState('')
 
@@ -94,8 +120,9 @@ export default function AuthCard({ onSignedIn }) {
             {mode === 'login' && (
                 <form onSubmit={submitLogin} noValidate>
                     <h2 className="hs-card__title">Entrar</h2>
-                    <p className="hs-text">Use a mesma conta do app da Hubros.</p>
-                    <div className="hs-group" style={{ marginTop: '1.25rem' }}>
+                    <p className="hs-text">Use a mesma conta do app da Hubros, do jeito que você entra nele.</p>
+                    <SocialButtons onError={setFormError} />
+                    <div className="hs-group">
                         <Field id="email" label="E-mail" error={errors.email}>
                             <input id="email" name="email" type="email" className="hs-input" value={form.email} onChange={onChange} autoComplete="email" />
                         </Field>
@@ -109,14 +136,14 @@ export default function AuthCard({ onSignedIn }) {
                         <button type="button" className="hs-link-button" onClick={() => go('signup')}>Criar conta</button>
                         <button type="submit" className="btn btn-primary hs-submit" disabled={loading}>{loading ? 'Entrando…' : 'Entrar'}</button>
                     </div>
-                    <p className="am-note">Entrou no app com Google ou Apple? Ainda não dá para entrar por aqui com esses logins.</p>
                 </form>
             )}
             {mode === 'signup' && (
                 <form onSubmit={submitSignup} noValidate>
                     <h2 className="hs-card__title">Criar conta</h2>
                     <p className="hs-text">É a mesma conta que você usa no app. Se já tem conta, entre.</p>
-                    <div className="hs-group" style={{ marginTop: '1.25rem' }}>
+                    <SocialButtons onError={setFormError} />
+                    <div className="hs-group">
                         <Field id="name" label="Nome completo" error={errors.name}>
                             <input id="name" name="name" className="hs-input" value={form.name} onChange={onChange} autoComplete="name" />
                         </Field>

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
-import { AMBASSADOR_LOGIN_ENABLED } from '../../config/affiliates'
-import { api, clearSession, describeApiError, getToken, walletState } from '../../lib/affiliates'
-import AuthCard from './AuthCard'
+import { AMBASSADOR_LOGIN_ENABLED, COGNITO_AUTH_DOMAIN, COGNITO_WEB_LOGIN_CLIENT_ID, SOCIAL_REDIRECT_URI } from '../../config/affiliates'
+import { api, clearPkce, clearSession, describeApiError, finishSocialLogin, getToken, parseCallback, readPkce, walletState } from '../../lib/affiliates'
+import AuthCard, { goSocial } from './AuthCard'
 import { CommissionsTab, LinksTab, Summary } from './Dashboard'
 import RequestForm from './RequestForm'
 import Wallet from './Wallet'
@@ -56,9 +56,23 @@ export default function AmbassadorPanel() {
         }
     }, [call])
 
+    const [authError, setAuthError] = useState('')
     useEffect(() => {
         if (!AMBASSADOR_LOGIN_ENABLED) return
-        getToken(window.sessionStorage).then((t) => (t ? loadMe() : setPhase('out')))
+        const back = parseCallback(window.location.search)
+        if (!back) { getToken(window.sessionStorage).then((t) => (t ? loadMe() : setPhase('out'))); return }
+        window.history.replaceState(null, '', window.location.pathname)   // tira o code/erro da URL
+        const pkce = readPkce(window.sessionStorage)
+        if (back.error) {
+            // 1º login logo depois de juntar Google/Apple à conta de e-mail: o Cognito recusa uma vez; tenta de novo.
+            if (back.retry && pkce && !pkce.retried) { goSocial(pkce.provider, true); return }
+            clearPkce(window.sessionStorage)
+            setAuthError(back.error === 'access_denied' ? 'Login cancelado.' : 'Não foi possível entrar com essa conta. Tente de novo ou use e-mail e senha.')
+            setPhase('out'); return
+        }
+        finishSocialLogin(window.sessionStorage, back, { domain: COGNITO_AUTH_DOMAIN, clientId: COGNITO_WEB_LOGIN_CLIENT_ID, redirectUri: SOCIAL_REDIRECT_URI })
+            .then(() => loadMe())
+            .catch((e) => { setAuthError(e.message); setPhase('out') })
     }, [loadMe])
 
     const logout = () => { clearSession(window.sessionStorage); setMe(null); setTab(null); setPhase('out') }
@@ -75,7 +89,7 @@ export default function AmbassadorPanel() {
         )
     }
     if (phase === 'loading') return <Shell><p className="hs-text" role="status" style={{ textAlign: 'center' }}>Carregando…</p></Shell>
-    if (phase === 'out') return <Shell sub="Entre ou crie a sua conta para pedir para ser embaixador."><AuthCard onSignedIn={loadMe} /></Shell>
+    if (phase === 'out') return <Shell sub="Entre ou crie a sua conta para pedir para ser embaixador."><AuthCard onSignedIn={loadMe} initialError={authError} /></Shell>
     if (phase === 'none') {
         return <Shell onLogout={logout} sub="Conte um pouco sobre você e sobre como pretende divulgar."><RequestForm call={call} onSent={loadMe} /></Shell>
     }

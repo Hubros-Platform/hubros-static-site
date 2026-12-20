@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, buildLink, formatBRL, normalizeCode, SIM_DEFAULTS, simulateSplit } from '../../lib/affiliates'
+import { CATEGORY_ART, NewSpaceArt, TermsArt, WindowTimeline } from './BeArt'
+import '../FAQ/FAQ.css'
 import './BeAmbassador.css'
 
 // Página pública do Programa de Embaixadores (/seja-embaixador/), pré-renderizada.
@@ -15,13 +17,23 @@ import './BeAmbassador.css'
 const EXAMPLE = { space: 'Travessia Espaço Analítico', kind: 'Psicologia', place: 'Cerqueira César, São Paulo', perHour: 98, hours: 2 }
 const EXAMPLE_TOTAL = EXAMPLE.perHour * EXAMPLE.hours
 
-const RUN = [
-    { name: 'Travessia', fact: 'R$ 98/h', photo: '/spaces/travessia.jpg', w: 720, h: 900, alt: 'Consultório de psicologia do Travessia Espaço Analítico, em Cerqueira César' },
-    { name: 'NCEI Coffee Lounge', fact: 'R$ 80/h', photo: '/spaces/ncei.jpg', w: 720, h: 900, alt: 'Sala de reunião do NCEI Coffee Lounge, em São Bernardo do Campo' },
-    { name: 'Salões', fact: 'por hora', photo: '/blog/salao_cover.jpg', w: 2400, h: 1260, alt: 'Bancada de salão de beleza pronta para atender' },
-    { name: 'Recriando', fact: 'R$ 65/h', photo: '/spaces/recriando.jpg', w: 720, h: 900, alt: 'Consultório do Recriando Consultórios, em Sorocaba' },
-    { name: 'Consultórios', fact: 'por hora', photo: '/blog/odonto_cover.jpg', w: 2400, h: 1260, alt: 'Consultório odontológico com a cadeira livre' },
-    { name: 'Integrar', fact: 'R$ 50/h', photo: '/spaces/integrar.jpg', w: 720, h: 900, alt: 'Sala do Integrar · Comunicação é Bem-estar, em São Paulo' },
+// Categorias do app (space_category.dart / SpaceCategory.swift), com exemplos de subcategoria.
+const CATEGORIES = [
+    { id: 'office', name: 'Escritório e Negócios', ex: 'Escritório privativo, sala de reunião, coworking, auditório' },
+    { id: 'health', name: 'Saúde e Bem-estar', ex: 'Psicologia, fisioterapia, odontologia, consultório médico' },
+    { id: 'beauty', name: 'Beleza e Estética', ex: 'Sala de estética, barbearia, maquiagem, massagem' },
+    { id: 'image', name: 'Imagem e Produção', ex: 'Estúdio de fotografia, estúdio de vídeo, podcast' },
+    { id: 'education', name: 'Educação e Artes', ex: 'Sala de aula, sala de dança, teatro' },
+    { id: 'events', name: 'Eventos e Sociais', ex: 'Sala para eventos, rooftop, espaço gourmet' },
+    { id: 'fashion', name: 'Moda e Design', ex: 'Ateliê, showroom' },
+    { id: 'tech', name: 'Tecnologia e Criatividade', ex: 'Espaço maker, lab de inovação' },
+]
+
+const RULES = [
+    ['Só clientes novos', 'Conta para você quem ainda não fez nenhuma reserva paga na Hubros.'],
+    ['Qualquer espaço', 'A comissão vale para a reserva em qualquer espaço do app, não só no que você divulgou.'],
+    ['Cancelou, volta', 'Se o cliente recebe o dinheiro de volta, a comissão daquela reserva volta junto, na mesma proporção.'],
+    ['Host não participa', 'Quem tem espaço na Hubros não pode ser embaixador, para não haver conflito.'],
 ]
 
 const FAQ = [
@@ -32,6 +44,7 @@ const FAQ = [
     ['E se a reserva for cancelada?', 'Se o cliente recebe o dinheiro de volta, a comissão daquela reserva também volta, na mesma proporção. Você vê o desconto no painel.'],
     ['Quem é host pode participar?', 'Não. Para não haver conflito entre divulgar e receber pelos próprios espaços, hosts não podem ser embaixadores.'],
     ['Quanto tempo leva a aprovação?', 'A equipe da Hubros lê cada pedido e responde por e-mail. A aprovação não é automática: olhamos onde você divulga e para quem.'],
+    ['Posso indicar um espaço para entrar na Hubros?', 'Pode, e ajuda: quanto mais espaços perto do seu público, mais opções para quem chega pelo seu link. O host faz o cadastro em hubros.com.br/cadastrar-espaco/. A comissão do programa é sobre as reservas dos clientes que você indica.'],
     ['Onde eu acompanho os resultados?', 'No painel do embaixador, aqui no site: cliques no seu link, clientes ligados a você, reservas e comissões, por dia, por espaço e por campanha.'],
 ]
 
@@ -251,37 +264,58 @@ export default function BeAmbassador() {
                 <div data-reveal><Simulator /></div>
             </section>
 
-            {/* ─── O que você indica: fita de espaços ─── */}
-            <section className="be-run" aria-labelledby="be-run-t">
-                <div className="be-run__side" data-reveal>
-                    <h2 className="be-h2" id="be-run-t">O que você indica</h2>
-                    <p className="be-lead">Espaços que estão no ar hoje. O seu link leva para o app, onde o cliente escolhe qualquer um deles, por hora.</p>
-                    <a className="be-textlink" href="/#spaces">Ver todos os espaços</a>
+            {/* ─── O que você indica: as categorias do app ─── */}
+            <section className="be-cats" aria-labelledby="be-cats-t">
+                <div className="be-cats__head" data-reveal>
+                    <h2 className="be-h2" id="be-cats-t">O que você indica</h2>
+                    <p className="be-lead">Espaços por hora para quem trabalha por conta própria ou em equipe. O cliente escolhe no app, em qualquer uma destas categorias, e a reserva conta para você.</p>
                 </div>
-                <div className="be-run__strip" data-reveal>
-                    {RUN.map((f) => (
-                        <figure className="be-run__frame" key={f.name}>
-                            <img src={f.photo} width={f.w} height={f.h} loading="lazy" alt={f.alt} />
-                            <figcaption><span>{f.name}</span><span>{f.fact}</span></figcaption>
-                        </figure>
+                <ul className="be-cats__list">
+                    {CATEGORIES.map((c) => (
+                        <li className="be-cat" key={c.id} data-reveal>
+                            <div className="be-cat__art">{CATEGORY_ART[c.id]('')}</div>
+                            <h3 className="be-cat__name">{c.name}</h3>
+                            <p className="be-cat__ex">{c.ex}</p>
+                        </li>
                     ))}
+                </ul>
+                <a className="be-textlink" href="/#spaces">Ver espaços que já estão no ar</a>
+            </section>
+
+            {/* ─── Traga espaços novos ─── */}
+            <section className="be-new" aria-labelledby="be-new-t">
+                <div data-reveal><NewSpaceArt /></div>
+                <div className="be-new__text" data-reveal>
+                    <h2 className="be-h2" id="be-new-t">Conhece um espaço que ainda não está na Hubros?</h2>
+                    <p className="be-lead">Clínicas, salões, estúdios e escritórios ficam vazios horas por dia. Apresente a Hubros ao responsável: o cadastro é gratuito e cada espaço novo perto do seu público vira mais uma opção para quem chega pelo seu link.</p>
+                    <div className="be-new__cta">
+                        <a href="/cadastrar-espaco/" className="btn btn-primary be-btn-lg">Enviar para o host</a>
+                        <a href="/#hosts" className="be-textlink">Como funciona para o host</a>
+                    </div>
                 </div>
             </section>
 
-            {/* ─── Regras num parágrafo com imagens ─── */}
+            {/* ─── Regras: linha do tempo + quatro regras + o Termo ─── */}
             <section className="be-rules" aria-labelledby="be-rules-t">
-                <h2 className="be-sr" id="be-rules-t">Regras do programa</h2>
-                <p className="be-rules__p" data-reveal>
-                    Vale para clientes novos <span className="be-slot"><img src="/blog/hybrid_work.jpg" alt="" loading="lazy" /></span>,
-                    por 90 dias <span className="be-slot be-slot--ui" aria-hidden="true">90 dias</span> a partir do link ou do código,
-                    em qualquer espaço <span className="be-slot"><img src="/spaces/integrar.jpg" alt="" loading="lazy" /></span>.
-                    Host não participa, e a Stone <span className="be-slot be-slot--ui" aria-hidden="true">Stone</span> deposita a comissão na sua conta.
-                </p>
-                <div className="be-rules__act" data-reveal>
-                    <p>A aprovação é feita pela equipe da Hubros e não é automática.</p>
-                    {terms?.url
-                        ? <a className="be-textlink" href={terms.url} target="_blank" rel="noopener noreferrer">Ler os Termos do programa (PDF)</a>
-                        : <span className="be-note">Os Termos do programa aparecem no pedido.</span>}
+                <div className="be-rules__head" data-reveal>
+                    <h2 className="be-h2" id="be-rules-t">Como a comissão é contada</h2>
+                    <p className="be-lead">O cliente fica ligado a você por 90 dias a partir do momento em que abre o seu link ou digita o seu código no app.</p>
+                </div>
+                <div className="be-rules__timeline" data-reveal><WindowTimeline /></div>
+                <ul className="be-rules__list">
+                    {RULES.map(([t, d]) => (
+                        <li key={t} data-reveal><h3>{t}</h3><p>{d}</p></li>
+                    ))}
+                </ul>
+                <div className="be-terms" data-reveal>
+                    <TermsArt />
+                    <div>
+                        <h3 className="be-h3">O Termo do programa</h3>
+                        <p>É o acordo entre você e a Hubros. Você lê e aceita ao fazer o pedido. Ele traz o seu percentual, a regra dos 90 dias, o pagamento pela Stone, o que acontece em cancelamentos e quando um cadastro pode ser suspenso. A aprovação é feita pela equipe e não é automática.</p>
+                        {terms?.url
+                            ? <a className="be-textlink" href={terms.url} target="_blank" rel="noopener noreferrer">Ler o Termo completo (PDF)</a>
+                            : <span className="be-note">O Termo aparece no pedido.</span>}
+                    </div>
                 </div>
             </section>
 
@@ -295,16 +329,22 @@ export default function BeAmbassador() {
                 </div>
             </section>
 
-            {/* ─── Perguntas ─── */}
-            <section className="be-faq" aria-labelledby="be-faq-t">
-                <h2 className="be-h2 be-faq__h" id="be-faq-t" data-reveal>Perguntas</h2>
-                <div className="be-faq__list" data-reveal>
-                    {FAQ.map(([q, a], i) => (
-                        <details className="be-faq__item" name="be-faq" key={q} open={i === 0}>
-                            <summary>{q}<i aria-hidden="true" /></summary>
-                            <p>{a}</p>
-                        </details>
-                    ))}
+            {/* ─── Perguntas: mesmo visual da home ─── */}
+            <section className="faq be-faq-site" aria-labelledby="be-faq-t">
+                <div className="home-split">
+                    <div className="faq__head">
+                        <p className="home-label">Perguntas frequentes</p>
+                        <h2 className="home-h2" id="be-faq-t">Ainda com dúvida?</h2>
+                        <p className="faq__help">Não achou sua resposta? <a href="/ajuda">Abrir a Central de Ajuda</a></p>
+                    </div>
+                    <div className="faq__list">
+                        {FAQ.map(([q, a]) => (
+                            <details key={q} className="faq__item">
+                                <summary className="faq__question">{q}<span className="faq__sign" aria-hidden="true" /></summary>
+                                <div className="faq__answer">{a}</div>
+                            </details>
+                        ))}
+                    </div>
                 </div>
             </section>
 

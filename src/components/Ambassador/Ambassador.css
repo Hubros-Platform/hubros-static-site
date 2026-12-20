@@ -59,3 +59,16 @@
     .am-steps { grid-template-columns: 1fr; }
     .am-socials { grid-template-columns: 1fr 1fr; }
 }
+
+/* Entrar com Google / Apple (mesma conta do app) */
+.am-social { display: grid; gap: .625rem; margin: 1.25rem 0 1rem; }
+.am-social__btn {
+    display: flex; align-items: center; justify-content: center; gap: .625rem; min-height: 50px; width: 100%;
+    border-radius: 999px; border: 1px solid rgba(11, 11, 12, .18); background: #fff; color: var(--color-ink-dark);
+    font: 600 15px/1 var(--font-family); cursor: pointer; transition: background-color .2s, transform .15s;
+}
+.am-social__btn:hover { background: #F5F3ED; }
+.am-social__btn:active { transform: scale(.98); }
+.am-social__btn:focus-visible { outline: 3px solid var(--color-ink-dark); outline-offset: 2px; }
+.am-social__or { display: flex; align-items: center; gap: .75rem; margin-top: .5rem; font-size: 13px; color: var(--color-text-secondary); }
+.am-social__or::before, .am-social__or::after { content: ""; flex: 1; height: 1px; background: rgba(11, 11, 12, .12); }

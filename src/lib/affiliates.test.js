@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-    ApiError, api, buildLink, buildRequestBody, buildWalletBody, csvFromCommissions, describeApiError, detectPlatform,
+    ApiError, api, buildLink, simulateSplit, buildRequestBody, buildWalletBody, csvFromCommissions, describeApiError, detectPlatform,
     formatBRL, getToken, isFirstToday, normalizeCode, rate, readRememberedCode, readSession, rememberCode, saveSession,
     validateCpf, validateRequest, validateWallet, walletState, SESSION_KEY,
 } from './affiliates.js'
@@ -174,4 +174,22 @@ test('sessão: refresh recusado apaga a sessão', async () => {
     assert.equal(await getToken(s, { now: 120000, fetchImpl }), null)
     assert.equal(s.getItem(SESSION_KEY), null)
     assert.equal(await getToken(memory()), null)
+})
+
+test('simulador: mesma conta da lambda-payments', () => {
+    const r = simulateSplit({ amount: 196, perMonth: 10 })
+    assert.equal(r.host, 166.6)       // 85%
+    assert.equal(r.hubros, 19.6)      // 15% − 5%
+    assert.equal(r.ambassador, 9.8)   // 5%
+    assert.equal(r.monthly, 98)
+    assert.equal(+(r.host + r.hubros + r.ambassador).toFixed(2), 196)
+    // trunca centavos como o backend (floor)
+    assert.equal(simulateSplit({ amount: 0.39 }).ambassador, 0.01)
+    // teto: Hubros fica com pelo menos 5% mesmo com percentual alto
+    const alto = simulateSplit({ amount: 100, percent: 20 })
+    assert.equal(alto.ambassador, 10)
+    assert.equal(alto.hubros, 5)
+    // entrada ruim não quebra
+    assert.equal(simulateSplit({ amount: 'x' }).total, 0)
+    assert.equal(simulateSplit({ amount: 100, perMonth: -3 }).monthly, 0)
 })

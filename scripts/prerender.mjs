@@ -36,7 +36,7 @@ async function gotoWithRetry(page, url, tries = 3) {
     }
 }
 
-const ROUTES = ['/', '/ajuda', '/sobre', '/cookies', '/termos', '/privacidade', '/excluir-conta', '/trabalhe-conosco', '/lista-de-espera', '/blog', ...blogRoutes]
+const ROUTES = ['/', '/ajuda', '/sobre', '/cookies', '/termos', '/privacidade', '/excluir-conta', '/trabalhe-conosco', '/lista-de-espera', '/seja-embaixador', '/blog', ...blogRoutes]
 
 async function waitForServer(url, timeoutMs = 20000) {
     const start = Date.now()

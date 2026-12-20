@@ -186,7 +186,7 @@ function App() {
                     } />
                     {/* Programa de Embaixadores. Nenhuma das três está no prerender nem no sitemap de propósito:
                         /embaixador (área logada) e /a/<CODIGO> (link do embaixador) são páginas de uso, noindex;
-                        /seja-embaixador entra no prerender e no sitemap só no lançamento do programa. */}
+                        /seja-embaixador está no prerender e no sitemap (scripts/prerender.mjs). */}
                     <Route path="/seja-embaixador" element={
                         <>
                             <Seo path="/seja-embaixador/" title="Seja embaixador da Hubros | Comissão por reserva" description="Indique a Hubros para a sua audiência e receba uma comissão sobre as reservas dos clientes que você trouxer." />

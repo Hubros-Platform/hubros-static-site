@@ -3,14 +3,11 @@
 // API da Hubros (a mesma dos apps; CORS aberto no gateway). O ID do gateway é público por natureza.
 export const AFFILIATES_API_URL = 'https://eeq8e0pi6f.execute-api.sa-east-1.amazonaws.com/pro'
 
-// App client do site COM login (SignUp, ConfirmSignUp e login por e-mail e senha). VAZIO = a área
-// logada (/embaixador/) mostra "em breve" e o resto do site segue igual.
-//
-// Só preencher depois de DUAS mudanças de infra, que não estão neste repositório:
-//   1. criar o client (infra-identity-security/web-login-client.yaml, ALLOW_USER_PASSWORD_AUTH e refresh);
-//   2. incluir o ID dele no `audience` do CognitoAuthorizer do gateway compartilhado (hoje só o client dos apps).
+// App client do site COM login (hubros-web-embaixador, criado em 19/12/2026): só e-mail e senha + refresh, sem
+// secret e sem OAuth; escrita limitada a `locale`; token de 1h. O ID dele também está na `audience` do
+// CognitoAuthorizer do gateway (testado ponta a ponta). Rascunho/descrição: infra-identity-security/web-login-client.yaml.
 // O client de cadastro (COGNITO_WEB_CLIENT_ID, em hostSignup.js) nunca emite token e não serve para isto.
-// (VITE_COGNITO_WEB_LOGIN_CLIENT_ID só serve para testar as telas logadas em build local, com API simulada.)
-export const COGNITO_WEB_LOGIN_CLIENT_ID = import.meta.env?.VITE_COGNITO_WEB_LOGIN_CLIENT_ID || ''
+// VITE_COGNITO_WEB_LOGIN_CLIENT_ID troca o client em build local (testes com API simulada).
+export const COGNITO_WEB_LOGIN_CLIENT_ID = import.meta.env?.VITE_COGNITO_WEB_LOGIN_CLIENT_ID || '1q6m11531ro2q3rpbqft8igate'
 
 export const AMBASSADOR_LOGIN_ENABLED = COGNITO_WEB_LOGIN_CLIENT_ID !== ''

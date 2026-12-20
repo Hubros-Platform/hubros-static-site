@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, buildLink, formatBRL, normalizeCode, SIM_DEFAULTS, simulateSplit } from '../../lib/affiliates'
 import './BeAmbassador.css'
@@ -53,33 +53,6 @@ function useReveal() {
     }, [])
 }
 
-/** Hero: a frase fica parada e a fita do meio avança (história fixada). */
-function useReel(count) {
-    const stage = useRef(null)
-    const [step, setStep] = useState(0)
-    useEffect(() => {
-        const el = stage.current
-        if (!el) return
-        const desktop = window.matchMedia('(min-width: 900px)')
-        let frame = 0
-        const onScroll = () => {
-            cancelAnimationFrame(frame)
-            frame = requestAnimationFrame(() => {
-                if (!desktop.matches) { setStep(0); return }
-                const r = el.getBoundingClientRect()
-                const run = el.offsetHeight - window.innerHeight
-                const p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0
-                setStep(Math.min(count - 1, Math.floor(p * count)))
-            })
-        }
-        onScroll()
-        window.addEventListener('scroll', onScroll, { passive: true })
-        window.addEventListener('resize', onScroll)
-        return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
-    }, [count])
-    return [stage, step]
-}
-
 function LinkBuilder() {
     const [raw, setRaw] = useState('MARIA10')
     const [copied, setCopied] = useState(false)
@@ -125,6 +98,20 @@ function PayoutCard() {
                 <div><dt>Reserva</dt><dd>{brl(s.total)}</dd></div>
                 <div><dt>Percentual</dt><dd>{SIM_DEFAULTS.percent}%</dd></div>
                 <div><dt>Repasse</dt><dd>Stone, na sua conta</dd></div>
+            </dl>
+        </div>
+    )
+}
+
+function WalletCard() {
+    return (
+        <div className="be-ui be-ui--wallet" data-ui>
+            <p className="be-ui__muted">Carteira de recebimentos</p>
+            <p className="be-ui__title">Stone <span className="be-ui__ok">Ativa</span></p>
+            <dl className="be-ui__rows">
+                <div><dt>Verificação</dt><dd>Concluída</dd></div>
+                <div><dt>Seu código</dt><dd><span className="be-ui__chip">MARIA10</span></dd></div>
+                <div><dt>Link</dt><dd>Liberado</dd></div>
             </dl>
         </div>
     )
@@ -185,52 +172,73 @@ function PanelFragment() {
     )
 }
 
+const STEPS = [
+    {
+        title: 'Peça o seu código',
+        text: 'Crie a sua conta aqui no site, escolha um código com 3 a 20 letras ou números e conte onde você divulga. A equipe da Hubros lê cada pedido e responde por e-mail.',
+        photo: '/blog/productivity_desk.jpg', alt: 'Mesa de trabalho com notebook, caderno e café',
+        ui: <LinkBuilder />,
+    },
+    {
+        title: 'Ative a sua carteira',
+        text: 'Aprovado, você cadastra os seus dados de recebimento na Stone, que faz a verificação e paga a comissão. Quando ela confirma, o seu link e o seu código passam a valer.',
+        photo: '/spaces/ncei.jpg', alt: 'Sala de reunião do NCEI Coffee Lounge',
+        ui: <WalletCard />,
+    },
+    {
+        title: 'Receba a cada reserva',
+        text: 'Quem chega pelo seu link, ou digita o seu código no app, fica ligado a você por 90 dias. Toda reserva paga nesse tempo, em qualquer espaço, gera a sua comissão.',
+        photo: '/blog/coworking_backstage.jpg', alt: 'Duas pessoas conversando numa mesa de coworking',
+        ui: <PayoutCard />,
+    },
+]
+
 export default function BeAmbassador() {
     const [terms, setTerms] = useState(null)
     useEffect(() => { api('/affiliates/terms').then(setTerms).catch(() => setTerms(null)) }, [])
     useReveal()
-    const FRAMES = 4
-    const [stage, step] = useReel(FRAMES)
 
     return (
         <div className="be">
-            {/* ─── Hero: a frase dividida pela fita ─── */}
-            <section className="be-hero" ref={stage} aria-labelledby="be-title">
-                <div className="be-hero__sticky">
-                    <h1 className="be-hero__title" id="be-title">
-                        <span className="be-hero__a">Indique a Hubros.</span>{' '}
-                        <span className="be-hero__b">Receba por reserva.</span>
-                    </h1>
-                    <div className="be-hero__reel" style={{ '--step': step }}>
-                        <div className="be-hero__track">
-                            <figure className="be-frame be-frame--ui be-frame--gold"><LinkBuilder /></figure>
-                            <figure className="be-frame"><img src="/spaces/travessia.jpg" width="720" height="900" alt="Consultório do Travessia Espaço Analítico" /></figure>
-                            <figure className="be-frame be-frame--ui be-frame--ink"><ReservationCard /></figure>
-                            <figure className="be-frame be-frame--ui be-frame--gold"><PayoutCard /></figure>
-                        </div>
+            {/* ─── Hero: texto à esquerda, a reserva indicada à direita ─── */}
+            <section className="be-hero" aria-labelledby="be-title">
+                <div className="be-hero__text">
+                    <p className="home-label">Programa de embaixadores</p>
+                    <h1 className="be-hero__title" id="be-title"><span>Indique a Hubros.</span> <span>Receba por reserva.</span></h1>
+                    <p className="be-hero__lead">Você divulga espaços de trabalho por hora e recebe uma parte de cada reserva paga por quem chegou pelo seu link.</p>
+                    <div className="be-hero__cta">
+                        <Link to="/embaixador" className="btn btn-primary be-btn-lg">Quero ser embaixador</Link>
+                        <a href="#como-funciona" className="be-textlink">Como funciona</a>
                     </div>
-                    <div className="be-hero__foot">
-                        <p>Você divulga espaços de trabalho por hora e recebe uma parte de cada reserva paga por quem chegou pelo seu link.</p>
-                        <Link to="/embaixador" className="be-btn">Quero ser embaixador</Link>
-                    </div>
+                </div>
+                <div className="be-hero__visual">
+                    <img className="be-hero__photo" src="/spaces/travessia.jpg" width="720" height="900" alt="Consultório do Travessia Espaço Analítico, em Cerqueira César" />
+                    <div className="be-hero__card"><ReservationCard /></div>
+                    <p className="be-hero__gain" aria-hidden="true">+ {brl(simulateSplit({ amount: EXAMPLE_TOTAL }).ambassador)} para você</p>
                 </div>
             </section>
 
-            {/* ─── Jornada: fotos em diagonal ─── */}
-            <section className="be-journey" aria-labelledby="be-journey-t">
-                <h2 className="be-h2 be-journey__h" id="be-journey-t" data-reveal>Do pedido à comissão</h2>
-                <div className="be-journey__stage be-journey__stage--1">
-                    <img data-reveal src="/blog/productivity_desk.jpg" width="1024" height="1024" loading="lazy" alt="Mesa de trabalho com notebook, caderno e café" />
-                    <p data-reveal><strong>Primeiro, o pedido.</strong> Crie a sua conta aqui no site, escolha um código com 3 a 20 letras ou números e conte onde você divulga. A equipe da Hubros lê cada pedido e responde por e-mail.</p>
+            {/* ─── Como funciona: três passos ─── */}
+            <section className="be-journey" id="como-funciona" aria-labelledby="be-journey-t">
+                <div className="be-journey__head" data-reveal>
+                    <h2 className="be-h2" id="be-journey-t">Do pedido à comissão</h2>
+                    <p className="be-lead">Três passos, todos pelo site e pelo app. Você só começa a receber depois de aprovado e com a carteira ativa.</p>
                 </div>
-                <div className="be-journey__stage be-journey__stage--2">
-                    <img data-reveal src="/spaces/ncei.jpg" width="720" height="900" loading="lazy" alt="Sala de reunião do NCEI Coffee Lounge" />
-                    <p data-reveal><strong>Aprovado, você ativa a carteira.</strong> Os dados de recebimento ficam com a Stone, que faz a verificação e paga a comissão. Quando ela confirma, o seu link e o seu código passam a valer.</p>
-                </div>
-                <div className="be-journey__stage be-journey__stage--3">
-                    <img data-reveal src="/blog/coworking_backstage.jpg" width="1024" height="1024" loading="lazy" alt="Duas pessoas conversando numa mesa de coworking" />
-                    <p data-reveal><strong>A cada reserva, a sua parte.</strong> Quem chega pelo seu link, ou digita o seu código no app, fica ligado a você por 90 dias. Toda reserva paga nesse tempo, em qualquer espaço, gera comissão.</p>
-                </div>
+                <ol className="be-steps">
+                    {STEPS.map((st, i) => (
+                        <li className={`be-step${i % 2 ? ' be-step--flip' : ''}`} key={st.title}>
+                            <div className="be-step__media" data-reveal>
+                                <img src={st.photo} width="1024" height="1024" loading="lazy" alt={st.alt} />
+                                <div className="be-step__ui">{st.ui}</div>
+                            </div>
+                            <div className="be-step__text" data-reveal>
+                                <span className="be-step__n" aria-hidden="true">{i + 1}</span>
+                                <h3 className="be-h3">{st.title}</h3>
+                                <p>{st.text}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ol>
             </section>
 
             {/* ─── Divisão do pagamento + simulador ─── */}
@@ -246,13 +254,13 @@ export default function BeAmbassador() {
             {/* ─── O que você indica: fita de espaços ─── */}
             <section className="be-run" aria-labelledby="be-run-t">
                 <div className="be-run__side" data-reveal>
-                    <h2 className="be-h3" id="be-run-t">O que você indica</h2>
-                    <a className="be-textlink" href="/#spaces">Ver os espaços</a>
-                    <p className="be-note be-run__note">Espaços que estão no ar hoje. O seu link leva para o app, onde o cliente escolhe qualquer um deles, por hora.</p>
+                    <h2 className="be-h2" id="be-run-t">O que você indica</h2>
+                    <p className="be-lead">Espaços que estão no ar hoje. O seu link leva para o app, onde o cliente escolhe qualquer um deles, por hora.</p>
+                    <a className="be-textlink" href="/#spaces">Ver todos os espaços</a>
                 </div>
                 <div className="be-run__strip" data-reveal>
-                    {RUN.map((f, i) => (
-                        <figure className={`be-run__frame${i === 0 ? ' is-lifted' : ''}`} key={f.name}>
+                    {RUN.map((f) => (
+                        <figure className="be-run__frame" key={f.name}>
                             <img src={f.photo} width={f.w} height={f.h} loading="lazy" alt={f.alt} />
                             <figcaption><span>{f.name}</span><span>{f.fact}</span></figcaption>
                         </figure>
@@ -300,15 +308,14 @@ export default function BeAmbassador() {
                 </div>
             </section>
 
-            {/* ─── Fecho: o bloco da ação ─── */}
-            <section className="be-close" aria-labelledby="be-close-t">
-                <div className="be-close__flank be-close__flank--photo"><img src="/blog/host_room.jpg" width="1024" height="1024" loading="lazy" alt="" /></div>
-                <div className="be-close__tile" data-reveal>
-                    <h2 className="be-close__h" id="be-close-t">Comece pelo seu código</h2>
+            {/* ─── Fecho em fundo escuro, como a seção de hosts da home ─── */}
+            <section className="be-close on-ink" aria-labelledby="be-close-t">
+                <div className="be-close__text" data-reveal>
+                    <h2 className="be-h2" id="be-close-t">Comece pelo seu código</h2>
                     <p>Conta, código e onde você divulga. Leva poucos minutos, e a resposta chega por e-mail.</p>
-                    <Link to="/embaixador" className="be-btn be-btn--ink">Quero ser embaixador</Link>
+                    <Link to="/embaixador" className="btn be-btn-gold be-btn-lg">Quero ser embaixador</Link>
                 </div>
-                <div className="be-close__flank be-close__flank--ink" />
+                <img className="be-close__photo" src="/blog/host_room.jpg" width="1024" height="1024" loading="lazy" alt="" data-reveal />
             </section>
         </div>
     )

@@ -134,7 +134,7 @@ Se a sua sala passa boa parte da semana parada, vale fazer antes a conta de [qua
 
 ## Se você é profissional de saúde procurando sala
 
-Alugar algumas horas fixas por semana num coworking de saúde é um formato que já existe em São Paulo. Na busca, use "coworking médico", "coworking saúde" ou "coworking odontológico" junto com o nome do seu bairro, e pergunte se o espaço aluga por hora ou por período. Antes de fechar, confira privacidade, isolamento acústico e se o horário fica garantido toda semana.
+Alugar algumas horas fixas por semana num coworking de saúde é um formato que já existe em São Paulo. Na busca, use "coworking médico", "coworking saúde" ou "coworking odontológico" junto com o nome do seu bairro, e pergunte se o espaço aluga por hora ou por período. Antes de fechar, confira privacidade, isolamento acústico e se o horário fica garantido toda semana. Pra psicólogos, separamos [o que conferir num consultório por hora](/blog/consultorio-por-hora-psicologo/).
 
 ## O que este levantamento ainda não sabe
 

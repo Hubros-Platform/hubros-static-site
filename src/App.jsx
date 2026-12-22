@@ -98,7 +98,8 @@ function App() {
         
         revealElements.forEach((el) => {
             // o que já está na tela fica como está: esconder para animar de novo faz a página piscar
-            if (el.getBoundingClientRect().top < window.innerHeight) return;
+            const box = el.getBoundingClientRect();
+            if (box.top < window.innerHeight && box.bottom > 0) return;
             if (el.closest('.be, .hs-shell, .am-page')) return; // têm entrada própria
             el.classList.add('reveal-node');
             observer.observe(el);

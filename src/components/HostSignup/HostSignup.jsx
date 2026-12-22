@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import { Link } from 'react-router-dom'
 import StoreBadges from '../StoreBadges/StoreBadges'
 import './HostSignup.css'
 import {
@@ -11,6 +12,7 @@ import { confirmSignUp, initiateAuth, resendConfirmationCode, signUp } from '../
 import { ATIVIDADES_COMUNS, createTracker, subFromToken } from '../../lib/spaceSetup'
 import { Chips, Dropdown, Field, Segmented } from './widgets'
 import SpaceSetup from './SpaceSetup'
+import Preview from './Preview'
 import { trackPixel } from '../../lib/metaPixel'
 import {
     AMBIENTES, CATEGORIES, FIELD_LIMITS, HEARD_DETAIL_MAX, HEARD_FROM, UFS, buildSignUpRequest, lookupCep,
@@ -35,12 +37,11 @@ const EMPTY_FORM = {
     city: '', state: '', fullName: '', email: '', phone: '', password: '', heardFrom: '', heardDetail: '', acceptTerms: false,
 }
 
-function StepHeader({ title, sub }) {
+function CardHead({ title, sub }) {
     return (
-        <header className="hs-head">
-            <p className="home-label hs-head__label">Cadastre seu espaço</p>
-            <h1 className="hs-title">{title}</h1>
-            {sub && <p className="hs-sub">{sub}</p>}
+        <header className="hs-cardhead">
+            <h1 className="hs-h1">{title}</h1>
+            {sub && <p className="hs-lead">{sub}</p>}
         </header>
     )
 }
@@ -269,25 +270,31 @@ function HostSignupForm() {
     const activities = (config?.activities || []).filter((a) => a.category === form.categoria)
     const heardDetail = HEARD_FROM.find((o) => o.value === form.heardFrom)?.detail
 
-    const progress = stepIndex !== undefined && (
-        <ol className="hs-progress" aria-label="Etapas do cadastro">
-            {STEPS.map((label, index) => (
-                <li key={label} className={index < stepIndex ? 'is-complete' : undefined}
-                    aria-current={index === stepIndex ? 'step' : undefined}>
-                    <span className="hs-progress__n">{index + 1}</span>{label}
-                </li>
-            ))}
-        </ol>
-    )
+    // Barra única: marca e etapas (a navegação do site sai desta página).
+    const now = setupStep === 'done' && step === 'setup' ? 'Cadastro enviado'
+        : stepIndex === undefined ? '' : `${step === 'setup' ? '✓ Salvo · ' : ''}${stepIndex + 1} de ${STEPS.length}`
 
     return (
         <div className="hs-page">
             <Helmet><meta name="robots" content="noindex" /></Helmet>
-            <div className="container">
+            <div className="hs-shell">
+                <header className="hs-bar">
+                    <div className="hs-bar__top">
+                        <Link to="/" className="hs-brand"><img src="/logo.jpg" alt="" width="36" height="36" />Hubros</Link>
+                        <span className="hs-bar__now">{now}</span>
+                    </div>
+                    {stepIndex !== undefined && (
+                        <ol className="hs-progress" aria-label="Etapas do cadastro">
+                            {STEPS.map((label, index) => (
+                                <li key={label} className={index < stepIndex ? 'is-complete' : undefined}
+                                    aria-current={index === stepIndex ? 'step' : undefined}><span>{label}</span></li>
+                            ))}
+                        </ol>
+                    )}
+                </header>
                 {step === 'exists' && (
-                    <>
-                        <StepHeader title="Esse e-mail já tem cadastro." sub="Para não misturar contas, o cadastro pelo site só cria e-mails novos." />
-                        <section className="hs-card hs-card--narrow">
+                    <section className="hs-card">
+                            <CardHead title="Esse e-mail já tem cadastro." sub="Para não misturar contas, o cadastro pelo site só cria e-mails novos." />
                             <h2 className="hs-card__title">Entre no app com {email}</h2>
                             <p className="hs-text">Use a senha que você criou. Se você começou o cadastro aqui e não chegou a confirmar o e-mail, o app pede o código na hora e, depois de confirmar, o espaço que você preencheu aparece em Meus espaços.</p>
                             <p className="hs-text">Se o e-mail já estava confirmado, o espaço que você acabou de preencher não foi salvo: cadastre por lá, é rápido.</p>
@@ -295,21 +302,18 @@ function HostSignupForm() {
                             <div className="hs-actions hs-actions--start">
                                 <button type="button" className="hs-link-button" onClick={() => { setApiError(''); setStep('account') }}>Usar outro e-mail</button>
                             </div>
-                        </section>
-                    </>
+                    </section>
                 )}
 
                 {step === 'setup' && session && (
-                    <>
-                        {progress}
-                        <SpaceSetup session={session} onExpired={expired} onStep={setSetupStep} track={(...args) => track.current(...args)} />
-                    </>
+                    <SpaceSetup session={session} onExpired={expired} onStep={setSetupStep} track={(...args) => track.current(...args)} />
                 )}
 
                 {step === 'login' && (
                     <>
-                        <StepHeader title="Continue o seu cadastro." sub="Entre com o e-mail e a senha que você criou." />
-                        <form className="hs-card hs-card--code" onSubmit={handleLogin} noValidate>
+                        <form className="hs-col" onSubmit={handleLogin} noValidate>
+                            <div className="hs-card">
+                            <CardHead title="Continue o seu cadastro." sub="Entre com o e-mail e a senha que você criou." />
                             <div className="hs-stack">
                                 <Field id="loginEmail" label="E-mail">
                                     <input id="loginEmail" type="email" className="hs-input" autoComplete="email" value={login.email}
@@ -321,6 +325,7 @@ function HostSignupForm() {
                                 </Field>
                             </div>
                             {apiError && <p className="hs-form-error" role="alert">{apiError}</p>}
+                            </div>
                             <div className="hs-actions hs-actions--stack">
                                 <button type="submit" className="btn btn-primary hs-submit" disabled={loading || !login.email || !login.password}>
                                     {loading ? 'Entrando…' : 'Entrar'}
@@ -333,11 +338,10 @@ function HostSignupForm() {
 
                 {step === 'space' && (
                     <>
-                        <StepHeader title="Comece a receber reservas." sub="Só o essencial. O resto você completa no app." />
-                        {progress}
-                        <form className="hs-card" onSubmit={goToAccount} noValidate>
+                        <form className="hs-col" onSubmit={goToAccount} noValidate>
+                            <div className="hs-card">
+                            <CardHead title="Vamos cadastrar o seu espaço" sub="Só o essencial. O resto você completa no app." />
                             <fieldset className="hs-group">
-                                <legend>Sobre o espaço</legend>
                                 <Field id="name" label="Nome do espaço" error={errors.name}>
                                     <input id="name" name="name" className="hs-input" value={form.name} onChange={onChange}
                                         maxLength={FIELD_LIMITS.name} placeholder="Ex.: Studio Equilíbrio, Consultório Vida" autoComplete="off" />
@@ -364,7 +368,6 @@ function HostSignupForm() {
                             </fieldset>
 
                             <fieldset className="hs-group">
-                                <legend>Endereço</legend>
                                 <div className="hs-row hs-row--cep">
                                     <Field id="zipCode" label="CEP" error={errors.zipCode}
                                         hint={cepStatus === 'loading' ? 'Buscando endereço…'
@@ -376,10 +379,6 @@ function HostSignupForm() {
                                     <Field id="number" label="Número" error={errors.number}>
                                         <input id="number" name="number" className="hs-input" value={form.number} onChange={onChange}
                                             maxLength={FIELD_LIMITS.number} autoComplete="off" />
-                                    </Field>
-                                    <Field id="complement" label="Complemento" optional>
-                                        <input id="complement" name="complement" className="hs-input" value={form.complement} onChange={onChange}
-                                            maxLength={FIELD_LIMITS.complement} autoComplete="address-line2" />
                                     </Field>
                                 </div>
                                 {!showAddress && form.street && (
@@ -413,24 +412,30 @@ function HostSignupForm() {
                                 </div>
                                     </>
                                 )}
+                                    <Field id="complement" label="Complemento" optional>
+                                        <input id="complement" name="complement" className="hs-input" value={form.complement} onChange={onChange}
+                                            maxLength={FIELD_LIMITS.complement} autoComplete="address-line2" />
+                                    </Field>
                             </fieldset>
 
-                            <div className="hs-actions">
-                                <p className="hs-alt">Já começou? <button type="button" className="hs-link-button" onClick={() => { setApiError(''); setStep('login') }}>Entrar</button>
-                                    {' '}Prefere falar com a gente? <a href={WAITLIST_URL}>Fale com a equipe</a></p>
-                                <button type="submit" className="btn btn-primary hs-submit">Continuar para sua conta</button>
                             </div>
+                            <div className="hs-actions">
+                                <span />
+                                <button type="submit" className="btn btn-primary hs-submit">Continuar</button>
+                            </div>
+                            <p className="hs-alt">Já começou? <button type="button" className="hs-link-button" onClick={() => { setApiError(''); setStep('login') }}>Entrar</button>
+                                {' '}Prefere falar com a gente? <a href={WAITLIST_URL}>Fale com a equipe</a></p>
                         </form>
+                        <Preview name={form.name} category={form.categoria} place={[form.district, form.city].filter(Boolean).join(', ')} />
                     </>
                 )}
 
                 {step === 'account' && (
                     <>
-                        <StepHeader title="Comece a receber reservas." sub="Crie a conta que você vai usar para entrar no app e gerenciar o espaço." />
-                        {progress}
-                        <form className="hs-card" onSubmit={handleSignUp} noValidate>
+                        <form className="hs-col" onSubmit={handleSignUp} noValidate>
+                            <div className="hs-card">
+                            <CardHead title="Crie a sua conta" sub="A mesma conta vale no app." />
                             <fieldset className="hs-group">
-                                <legend>Sua conta</legend>
                                 <Field id="fullName" label="Nome completo" error={errors.fullName}>
                                     <input id="fullName" name="fullName" className="hs-input" value={form.fullName} onChange={onChange}
                                         autoComplete="name" />
@@ -467,6 +472,7 @@ function HostSignupForm() {
                                 {TURNSTILE_SITE_KEY && <div ref={turnstileRef} className="hs-turnstile" />}
                             </fieldset>
                             {apiError && <p className="hs-form-error" role="alert">{apiError}</p>}
+                            </div>
                             <div className="hs-actions">
                                 <button type="button" className="hs-link-button" onClick={() => { setApiError(''); setStep('space') }}>Voltar</button>
                                 <button type="submit" className="btn btn-primary hs-submit" disabled={loading}>
@@ -479,15 +485,16 @@ function HostSignupForm() {
 
                 {step === 'code' && (
                     <>
-                        <StepHeader title="Confirme seu e-mail." sub={notice} />
-                        {progress}
-                        <form className="hs-card hs-card--code" onSubmit={handleConfirm} noValidate>
+                        <form className="hs-col" onSubmit={handleConfirm} noValidate>
+                            <div className="hs-card">
+                            <CardHead title="Confira o seu e-mail" sub={notice} />
                             <Field id="code" label="Código de 6 dígitos">
                                 <input id="code" name="code" className="hs-input hs-code-input" value={code}
                                     onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                                     inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" />
                             </Field>
                             {apiError && <p className="hs-form-error" role="alert">{apiError}</p>}
+                            </div>
                             <div className="hs-actions hs-actions--stack">
                                 <button type="submit" className="btn btn-primary hs-submit" disabled={loading}>
                                     {loading ? 'Confirmando…' : 'Confirmar código'}

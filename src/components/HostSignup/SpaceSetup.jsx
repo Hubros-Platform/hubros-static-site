@@ -9,29 +9,11 @@ import {
     setupFromDraft, submitSpace, validateAnuncio, validateReserva,
 } from '../../lib/spaceSetup'
 import { Chips, Dropdown, Field, Segmented } from './widgets'
+import Preview from './Preview'
 import qrApp from './qr-app.svg'
 
 const REGRAS_SUGERIDAS = 'Chegue e saia no horário reservado. Deixe a sala organizada ao sair.'
 const HOUR_OPTIONS = HORAS.map((h) => ({ value: h, label: h }))
-
-// "Como vai aparecer": o card do app com o que já foi preenchido. Só no computador, onde sobra espaço.
-function Preview({ space, setup, cover }) {
-    const price = setup.modo === 'daily' ? `R$ ${setup.precoDia || '—'} /dia` : `R$ ${setup.precoHora || '—'} /hora`
-    return (
-        <aside className="hs-preview" aria-hidden="true">
-            <p className="hs-preview__title">Como vai aparecer</p>
-            <div className="hs-preview__card">
-                {cover ? <img src={cover} alt="" /> : <div className="hs-preview__empty">Sua foto de capa</div>}
-                <div className="hs-preview__body">
-                    <strong>{space.spaceName}</strong>
-                    <span>{space.categoria}</span>
-                    <span>{space.draft.district}, {space.draft.city}</span>
-                    <b>{price}</b>
-                </div>
-            </div>
-        </aside>
-    )
-}
 
 export default function SpaceSetup({ session, onExpired, onStep, track }) {
     const api = useMemo(() => createApi({ baseUrl: API_URL, token: session.idToken }), [session.idToken])
@@ -116,7 +98,6 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
     const errorBox = apiError && <p className="hs-form-error" role="alert">{apiError}</p>
     const actions = (label, back) => (
         <>
-            {errorBox}
             <div className="hs-actions">
                 {back ? <button type="button" className="hs-link-button" onClick={() => go(back)} disabled={!!busy}>Voltar</button> : <span />}
                 <button type="submit" className="btn btn-primary hs-submit" disabled={!!busy}>{busy || label}</button>
@@ -128,7 +109,7 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
     if (step === 'failed' || step === 'none') {
         return (
             <section className="hs-card hs-card--narrow">
-                <h1 className="hs-card__title">{step === 'none' ? 'Não há cadastro para terminar aqui.' : 'Não conseguimos abrir o seu cadastro.'}</h1>
+                <h1 className="hs-h1">{step === 'none' ? 'Não há cadastro para terminar aqui.' : 'Não conseguimos abrir o seu cadastro.'}</h1>
                 <p className="hs-text">{step === 'none' ? 'Os seus espaços são gerenciados pelo app, em Meus espaços.' : apiError}</p>
                 {step === 'failed' && <button type="button" className="btn btn-primary hs-submit hs-gap" onClick={load}>Tentar de novo</button>}
                 <StoreBadges className="hs-stores" idPrefix="hs-none" />
@@ -163,12 +144,18 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
     const types = TIPOS[space.categoria] || []
     const type = types.find((t) => t.value === setup.tipo)
 
+    const preview = (
+        <Preview name={space.spaceName} category={space.categoria} place={`${space.draft.district}, ${space.draft.city}`} cover={previews[0]}
+            price={setup.modo === 'daily' ? `R$ ${setup.precoDia || '—'} /dia` : `R$ ${setup.precoHora || '—'} /hora`} />
+    )
+
     if (step === 'reserva') {
         return (
-            <div className="hs-setup">
-            <form className="hs-card" noValidate
+            <>
+            <form className="hs-col" noValidate
                 onSubmit={(e) => save(e, validateReserva(setup, space), () => buildReservaBody(setup, space), 'anuncio')}>
-                <h1 className="hs-card__title">{space.multiplo ? 'Sua primeira sala' : 'Preço e horários'}</h1>
+                <div className="hs-card">
+                <h1 className="hs-h1">{space.multiplo ? 'Sua primeira sala' : 'Preço e horários'}</h1>
                 <p className="hs-text">{space.multiplo ? 'Só uma por agora. Você adiciona as outras no app.' : 'Dá para mudar quando quiser.'}</p>
                 <div className="hs-stack">
                     {space.multiplo && (
@@ -215,10 +202,12 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
                         <Dropdown id="fecha" label="Fecha às" value={setup.fecha} options={HOUR_OPTIONS} onChange={(v) => set('fecha', v)} error={errors.fecha} />
                     </div>
                 </div>
+                {errorBox}
+                </div>
                 {actions('Continuar')}
             </form>
-            <Preview space={space} setup={setup} cover={previews[0]} />
-            </div>
+            {preview}
+            </>
         )
     }
 
@@ -227,10 +216,11 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
     if (step === 'anuncio') {
         // Sem foto aqui o rascunho não vai ao ar: textos salvos agora, fotos só no envio.
         return (
-            <div className="hs-setup">
-            <form className="hs-card" noValidate
+            <>
+            <form className="hs-col" noValidate
                 onSubmit={(e) => save(e, validateAnuncio(setup, fotos), () => buildAnuncioBody(setup, space.spaceId), 'revisao')}>
-                <h1 className="hs-card__title">Monte o anúncio</h1>
+                <div className="hs-card">
+                <h1 className="hs-h1">Monte o anúncio</h1>
                 <p className="hs-text">Fotos e duas frases.</p>
                 <div className="hs-stack">
                     <div>
@@ -274,10 +264,12 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
                         </details>
                     )}
                 </div>
+                {errorBox}
+                </div>
                 {actions('Continuar', 'reserva')}
             </form>
-            <Preview space={space} setup={setup} cover={previews[0]} />
-            </div>
+            {preview}
+            </>
         )
     }
 
@@ -292,14 +284,17 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
         ['Fotos', String(fotos.length)],
     ].filter(Boolean)
     return (
-        <form className="hs-card" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
-            <h1 className="hs-card__title">Confira e envie</h1>
+        <form className="hs-col" noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
+                <div className="hs-card">
+            <h1 className="hs-h1">Confira e envie</h1>
             <p className="hs-text">A nossa equipe olha o anúncio antes de ele aparecer. Avisamos por e-mail.</p>
             {previews[0] && <img className="hs-cover" src={previews[0]} alt="Foto de capa" />}
             <dl className="hs-summary">
                 {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
-            {actions('Enviar para aprovação', 'anuncio')}
+            {errorBox}
+                </div>
+                {actions('Enviar para aprovação', 'anuncio')}
         </form>
     )
 }

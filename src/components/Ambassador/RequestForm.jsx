@@ -6,7 +6,7 @@ import Field from './Field'
 const EMPTY_SOCIAL = { network: 'instagram', handle: '', followers: '' }
 
 // Pedido para ser embaixador. A conta já existe (o login vem antes); aqui vão código, celular, redes e o aceite do termo.
-export default function RequestForm({ call, onSent }) {
+export default function RequestForm({ call, onSent, onHost }) {
     const [terms, setTerms] = useState(undefined)   // undefined = carregando; null = ainda não publicado
     const [form, setForm] = useState({ code: '', phone: '', howToPromote: '', socials: [{ ...EMPTY_SOCIAL }], acceptedTerms: false })
     const [errors, setErrors] = useState({})
@@ -28,6 +28,7 @@ export default function RequestForm({ call, onSent }) {
             await call('/affiliates', { method: 'POST', body: buildRequestBody(form, terms.version) })
             onSent()
         } catch (error) {
+            if (error.body?.code === 'host_cannot_affiliate' && onHost) { onHost(); return }
             if (error.body?.code === 'code_taken') setErrors({ code: describeApiError(error) })
             else setFormError(describeApiError(error))
             if (error.body?.code === 'terms_outdated') api('/affiliates/terms').then(setTerms).catch(() => {})

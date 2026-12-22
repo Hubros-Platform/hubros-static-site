@@ -310,3 +310,24 @@ textarea.hs-input { min-height: 112px; padding: .875rem 1rem; resize: vertical; 
 
 /* telas sem prévia (ex.: a final): o cartão fica no centro */
 .hs-shell:not(:has(.hs-preview)) > :is(.hs-col, .hs-card) { grid-column: 1 / -1; width: 100%; max-width: 760px; justify-self: center; }
+
+/* ---- Celular (22/12): botão na largura toda, categorias alinhadas e menos sobra ---- */
+.hs-shell .hs-turnstile > * { width: 100%; }
+@media (max-width: 600px) {
+    .hs-shell { padding: 0 12px; }
+    .hs-shell .hs-card { padding: 22px 16px; border-radius: 28px; }
+    .hs-shell .hs-title { font-size: 1.5rem; }
+
+    .hs-shell .hs-col > .hs-actions { flex-direction: column-reverse; align-items: stretch; gap: 2px; padding: 8px; border-radius: 32px; }
+    .hs-shell .hs-col > .hs-actions.hs-actions--stack { flex-direction: column; }
+    .hs-shell .hs-col > .hs-actions > span:empty { display: none; }
+    .hs-shell .hs-actions .hs-submit { width: 100%; margin: 0; padding: 0 1rem; }
+    .hs-shell .hs-actions .hs-link-button { align-self: center; }
+
+    .hs-shell .hs-cat .hs-chips { flex-direction: column; align-self: stretch; }
+    .hs-shell .hs-seg button { padding: 0 .25rem; font-size: .875rem; white-space: nowrap; }
+    .hs-shell .hs-ddb { height: auto; padding-top: .625rem; padding-bottom: .625rem; line-height: 1.35; }
+    .hs-shell .hs-addr { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .hs-shell .hs-addr .hs-link-button { flex: none; padding: 0 .25rem; }
+    .hs-shell .hs-alt span { display: block; }
+}

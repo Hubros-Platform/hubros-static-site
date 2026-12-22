@@ -9,9 +9,29 @@ import {
     setupFromDraft, submitSpace, validateAnuncio, validateReserva,
 } from '../../lib/spaceSetup'
 import { Chips, Dropdown, Field, Segmented } from './widgets'
+import qrApp from './qr-app.svg'
 
 const REGRAS_SUGERIDAS = 'Chegue e saia no horário reservado. Deixe a sala organizada ao sair.'
 const HOUR_OPTIONS = HORAS.map((h) => ({ value: h, label: h }))
+
+// "Como vai aparecer": o card do app com o que já foi preenchido. Só no computador, onde sobra espaço.
+function Preview({ space, setup, cover }) {
+    const price = setup.modo === 'daily' ? `R$ ${setup.precoDia || '—'} /dia` : `R$ ${setup.precoHora || '—'} /hora`
+    return (
+        <aside className="hs-preview" aria-hidden="true">
+            <p className="hs-preview__title">Como vai aparecer</p>
+            <div className="hs-preview__card">
+                {cover ? <img src={cover} alt="" /> : <div className="hs-preview__empty">Sua foto de capa</div>}
+                <div className="hs-preview__body">
+                    <strong>{space.spaceName}</strong>
+                    <span>{space.categoria}</span>
+                    <span>{space.draft.district}, {space.draft.city}</span>
+                    <b>{price}</b>
+                </div>
+            </div>
+        </aside>
+    )
+}
 
 export default function SpaceSetup({ session, onExpired, onStep, track }) {
     const api = useMemo(() => createApi({ baseUrl: API_URL, token: session.idToken }), [session.idToken])
@@ -121,8 +141,16 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
             <section className="hs-card">
                 <h1 className="hs-title hs-title--left">Falta um passo, e ele é no app</h1>
                 <p className="hs-sub hs-sub--left"><strong>Sem ativar a carteira no app, o seu espaço não recebe reservas.</strong> Lá você também adiciona salas e outras atividades.</p>
-                <StoreBadges className="hs-stores" idPrefix="hs-done" />
-                <p className="hs-hint hs-gap">Entre com o mesmo e-mail e a senha que você acabou de cadastrar.</p>
+                <div className="hs-app">
+                    <div>
+                        <StoreBadges className="hs-stores" idPrefix="hs-done" />
+                        <p className="hs-hint hs-gap">Entre com o mesmo e-mail e a senha que você acabou de cadastrar.</p>
+                    </div>
+                    <figure className="hs-qr">
+                        <img src={qrApp} alt="QR code para baixar o app Hubros" width="148" height="148" />
+                        <figcaption className="hs-hint">Aponte a câmera do celular</figcaption>
+                    </figure>
+                </div>
                 <ol className="hs-next">
                     <li><span className="hs-next__n">✓</span>Espaço cadastrado</li>
                     <li><span className="hs-next__n">2</span>Análise da Hubros: você recebe um e-mail com o resultado</li>
@@ -137,6 +165,7 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
 
     if (step === 'reserva') {
         return (
+            <div className="hs-setup">
             <form className="hs-card" noValidate
                 onSubmit={(e) => save(e, validateReserva(setup, space), () => buildReservaBody(setup, space), 'anuncio')}>
                 <h1 className="hs-card__title">{space.multiplo ? 'Sua primeira sala' : 'Preço e horários'}</h1>
@@ -188,6 +217,8 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
                 </div>
                 {actions('Continuar')}
             </form>
+            <Preview space={space} setup={setup} cover={previews[0]} />
+            </div>
         )
     }
 
@@ -196,6 +227,7 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
     if (step === 'anuncio') {
         // Sem foto aqui o rascunho não vai ao ar: textos salvos agora, fotos só no envio.
         return (
+            <div className="hs-setup">
             <form className="hs-card" noValidate
                 onSubmit={(e) => save(e, validateAnuncio(setup, fotos), () => buildAnuncioBody(setup, space.spaceId), 'revisao')}>
                 <h1 className="hs-card__title">Monte o anúncio</h1>
@@ -244,6 +276,8 @@ export default function SpaceSetup({ session, onExpired, onStep, track }) {
                 </div>
                 {actions('Continuar', 'reserva')}
             </form>
+            <Preview space={space} setup={setup} cover={previews[0]} />
+            </div>
         )
     }
 

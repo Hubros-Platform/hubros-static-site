@@ -72,3 +72,10 @@
 .am-social__btn:focus-visible { outline: 3px solid var(--color-ink-dark); outline-offset: 2px; }
 .am-social__or { display: flex; align-items: center; gap: .75rem; margin-top: .5rem; font-size: 13px; color: var(--color-text-secondary); }
 .am-social__or::before, .am-social__or::after { content: ""; flex: 1; height: 1px; background: rgba(11, 11, 12, .12); }
+
+/* Conta de host: aviso antes do formulário */
+.am-host { margin-top: 1.5rem; }
+.am-host__eyebrow { font-size: .8125rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-secondary, #615E54); margin: 0 0 .5rem; }
+.am-host__title { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--color-ink-dark, #0B0B0C); margin: 0 0 1rem; }
+.am-host .hs-text + .hs-text { margin-top: .75rem; }
+.am-host .am-cta { margin-top: 1.75rem; }

@@ -1,0 +1,27 @@
+.appsheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000;
+    padding: 1.25rem 1.25rem calc(.75rem + env(safe-area-inset-bottom));
+    background: #0B0B0C; color: #F5F3ED; border-radius: 28px 28px 0 0;
+    animation: appsheet-up .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+/* esmaece a página acima da folha, sem bloquear o toque */
+.appsheet::before {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 140px; pointer-events: none;
+    background: linear-gradient(transparent, rgba(11, 11, 12, .45));
+}
+.appsheet__top { display: flex; align-items: center; gap: 1rem; }
+.appsheet__top img { border-radius: 16px; box-shadow: 0 0 0 1px rgba(245, 243, 237, .2); }
+.appsheet__top p { font-size: .875rem; font-weight: 600; line-height: 1.4; color: #D6BB87; }
+.appsheet h2 { margin-top: 1rem; font-size: 1.625rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; color: inherit; }
+.appsheet__text { margin-top: .5rem; font-size: .9375rem; line-height: 1.5; color: #B8B5AA; }
+.appsheet__btn {
+    display: flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 1.25rem;
+    border-radius: 99px; background: #F5F3ED; color: #0B0B0C; font-weight: 700;
+}
+.appsheet__later {
+    display: block; width: 100%; min-height: 44px; margin-top: .25rem; border: 0; background: none;
+    font: inherit; font-size: .875rem; font-weight: 600; color: #B8B5AA; cursor: pointer;
+}
+@keyframes appsheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@media (min-width: 721px) { .appsheet { display: none; } }
+@media (prefers-reduced-motion: reduce) { .appsheet { animation: none; } }

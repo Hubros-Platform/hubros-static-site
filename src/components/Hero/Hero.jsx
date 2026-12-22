@@ -1,12 +1,15 @@
-import { useState, useEffect } from 'react'
-import screenshotSrc from '../../assets/screenshot_marketplace.png'
-import IPhone3D from '../IPhone3D/IPhone3D'
+import { useState, useEffect, lazy, Suspense } from 'react'
+import screenshotSrc from '../../assets/screenshot_marketplace.webp'
 import HeroBackdrop from './HeroBackdrop'
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../StoreBadges/StoreBadges'
 import './Hero.css'
 
+// Three.js é pesado: vai num arquivo à parte para o resto da página abrir antes.
+const IPhone3D = lazy(() => import('../IPhone3D/IPhone3D'))
+
 const HERO_PHRASES = [
-    { line1: 'O espaço certo,', line2: 'na hora certa.' },
+    { line1: 'O lugar certo para', line2: 'quem você está se tornando.' },
+    { line1: 'Um espaço à altura', line2: 'do seu compromisso.' },
     { line1: 'Trabalhe onde', line2: 'quiser, hoje.' },
     { line1: 'Reserve em', line2: 'segundos.' },
     { line1: 'Sua produtividade,', line2: 'sem contrato.' },
@@ -15,7 +18,7 @@ const HERO_PHRASES = [
 // O h1 é só a frase visível (sem cópia escondida, que o Google lia duplicada).
 // Sem região aria-live: o leitor de tela lê a frase atual quando chega no título,
 // sem ser interrompido a cada troca.
-// Fica parado na primeira frase ("O espaço certo, na hora certa.") com
+// Fica parado na primeira frase ("O lugar certo para quem você está se tornando.") com
 // prefers-reduced-motion e para robôs: o prerender do CI (Chrome automatizado,
 // navigator.webdriver) esperava a rede ociosa por mais de 3,8s e gravava no HTML
 // uma frase qualquer da rotação; buscadores que executam JS idem.
@@ -83,7 +86,9 @@ export default function Hero() {
                     </div>
 
                     <div className="hero__phone">
-                        <IPhone3D screenshotSrc={screenshotSrc} />
+                        <Suspense fallback={null}>
+                            <IPhone3D screenshotSrc={screenshotSrc} />
+                        </Suspense>
                     </div>
                 </div>
 

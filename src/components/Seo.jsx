@@ -3,8 +3,9 @@ import { Helmet } from 'react-helmet-async'
 const SITE_URL = 'https://hubros.com.br'
 // Card 1200x630 (proporção de prévia de link). Antes era o favicon quadrado, que o
 // WhatsApp mostrava como um ícone gigante. Fonte: scripts/og-card/card.html.
-const DEFAULT_IMAGE = `${SITE_URL}/og/hubros-og.jpg`
-const DEFAULT_IMAGE_ALT = 'Hubros: o espaço certo, na hora certa. Escritórios, consultórios, salas e estúdios para reservar pelo app.'
+// O WhatsApp guarda a imagem por endereço: ao mudar o card, mude também o nome do arquivo.
+const DEFAULT_IMAGE = `${SITE_URL}/og/hubros-og-2.jpg`
+const DEFAULT_IMAGE_ALT = 'Hubros: o lugar certo para quem você está se tornando. Escritórios, consultórios, salas e estúdios para reservar pelo app.'
 
 /**
  * Define título, descrição, canonical e Open Graph por rota.

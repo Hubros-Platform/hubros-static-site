@@ -58,3 +58,16 @@
     .forhosts__num { margin-bottom: .4rem; }
     .forhosts__btn { width: 100%; }
 }
+
+/* computador: mesma escala das outras seções (o título ia a 96px) */
+@media (min-width: 721px) {
+    .forhosts { padding: var(--section-y) 0; }
+    .forhosts__title { font-size: var(--fs-h2); line-height: 1.04; letter-spacing: -.04em; margin-top: 1.25rem; max-width: none; }
+    .forhosts__title span { display: block; }
+    .forhosts__row { margin-top: 2.5rem; }
+    .forhosts__desc { font-size: 1rem; max-width: 28rem; }
+    .forhosts__cta { margin-top: 1.75rem; }
+    .forhosts__btn { min-height: 52px; padding: 0 1.75rem; font-size: var(--font-size-base); }
+    .forhosts__perks li { padding-top: 1.25rem; padding-bottom: 1.25rem; font-size: .9375rem; }
+    .forhosts__num { margin-bottom: .5rem; }
+}

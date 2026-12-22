@@ -629,7 +629,7 @@ def apply_seo(path):
         f'  <meta property="og:url" content="{URL}">\n'
         '  <meta property="og:title" content="Cadastre seu coworking na Hubros">\n'
         f'  <meta property="og:description" content="{OG_DESC}">\n'
-        '  <meta property="og:image" content="https://hubros.com.br/favicon.png">'
+        '  <meta property="og:image" content="https://hubros.com.br/og/hubros-og-2.jpg">'
     )
     h = sub1(h,
              '<html>\n<head>\n  <meta charset="utf-8">\n  <title>Bundled Page</title>',

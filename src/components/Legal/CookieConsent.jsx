@@ -12,7 +12,7 @@ export default function CookieConsent() {
         if (!consent) {
             setHasConsented(false)
             // Timeout to allow smooth slide-in after render
-            setTimeout(() => setIsVisible(true), 500)
+            setTimeout(() => setIsVisible(true), 1200)
         }
     }, [])
 

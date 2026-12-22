@@ -455,3 +455,13 @@ button {
   .blob { animation: none !important; }
   .reveal-node { opacity: 1; transform: none; transition: none; }
 }
+
+/* ---- Entrada suave das páginas ---- */
+/* entre páginas com recarga (links normais): o navegador faz a transição; quem não suporta ignora */
+@view-transition { navigation: auto; }
+@keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
+.page-enter, .rota-sem-html #root > * { animation: page-enter .4s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .page-enter, .rota-sem-html #root > * { animation: none; }
+}

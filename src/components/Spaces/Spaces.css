@@ -1,14 +1,16 @@
 .spaces { padding: 0 0 var(--section-y); }
 
+.spaces .home-split { grid-template-columns: 4fr 8fr; gap: clamp(2rem, 4vw, 3.5rem); }
+
 .spaces__head { position: sticky; top: calc(var(--nav-height) + 2rem); }
 .spaces__head .home-h2 { margin-top: 1.25rem; }
 .spaces__head .home-lead { margin-top: 1.25rem; }
 
 .spaces__grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1.75rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 2.5vw, 2rem) clamp(.75rem, 1.5vw, 1.25rem);
 }
-.spaces__grid li:nth-child(even) { margin-top: clamp(0rem, 4vw, 3rem); }
+.spaces__grid li:nth-child(3n + 2) { margin-top: clamp(0rem, 3vw, 2.25rem); }
 
 .spaces__card { display: block; }
 .spaces__photo {
@@ -36,8 +38,8 @@
     margin-top: 1rem; font-size: var(--font-size-xs); font-weight: 600;
     letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted);
 }
-.spaces__name { margin-top: .25rem; font-size: clamp(1.0625rem, .95rem + .4vw, 1.25rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
-.spaces__place { margin-top: .25rem; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.spaces__name { margin-top: .25rem; font-size: clamp(.9375rem, .85rem + .25vw, 1.0625rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+.spaces__place { margin-top: .25rem; font-size: .8125rem; color: var(--color-text-secondary); }
 .spaces__price { margin-top: .5rem; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 .spaces__price strong { color: var(--color-text-primary); font-weight: 700; }
 
@@ -49,11 +51,12 @@
 }
 
 @media (max-width: 1024px) {
+    .spaces .home-split { grid-template-columns: 1fr; }
     .spaces__head { position: static; }
 }
 @media (max-width: 720px) {
-    .spaces__grid { gap: 1.5rem .75rem; }
-    .spaces__grid li:nth-child(even) { margin-top: 0; }
+    .spaces__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem .75rem; }
+    .spaces__grid li:nth-child(3n + 2) { margin-top: 0; }
     .spaces__sub { left: .5rem; top: .5rem; padding: .25rem .5rem; font-size: .6875rem; }
     .spaces__all { width: 100%; }
 }

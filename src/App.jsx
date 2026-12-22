@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { trackPixel } from './lib/metaPixel'
 import Seo from './components/Seo'
@@ -24,6 +24,7 @@ import Privacy from './components/Legal/Privacy'
 import AccountDeletion from './components/Legal/AccountDeletion'
 import Careers from './components/Careers/Careers'
 import CookieConsent from './components/Legal/CookieConsent'
+import AppSheet from './components/AppSheet/AppSheet'
 import Footer from './components/Footer/Footer'
 import BlogIndex from './components/Blog/BlogIndex'
 import BlogPost from './components/Blog/BlogPost'
@@ -69,7 +70,7 @@ function App() {
         trackPixel('PageView');
     }, [location.pathname]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
@@ -91,6 +92,8 @@ function App() {
         `);
         
         revealElements.forEach((el) => {
+            // o que já está na tela fica como está: esconder para animar de novo faz a página piscar
+            if (el.getBoundingClientRect().top < window.innerHeight) return;
             el.classList.add('reveal-node');
             observer.observe(el);
         });
@@ -109,7 +112,8 @@ function App() {
             </div>
             <ScrollToTop />
             {!bare && <Navbar />}
-            <main>
+            {/* troca de página dentro do app entra com um fade; a primeira carga não (o HTML já está na tela) */}
+            <main key={location.pathname} className={location.key === 'default' ? undefined : 'page-enter'}>
                 <Routes>
                     <Route path="/" element={
                         <>
@@ -184,7 +188,7 @@ function App() {
                         Enquanto HOST_SIGNUP_ENABLED for false, só encaminha para a lista de espera. */}
                     <Route path="/cadastrar-espaco" element={
                         <>
-                            <Seo path="/cadastrar-espaco/" title="Cadastrar meu espaço | Hubros" description="Crie sua conta e salve o seu espaço na Hubros em poucos minutos." />
+                            <Seo path="/cadastrar-espaco/" title="Cadastre seu espaço | Hubros" description="Seu espaço vazio pode virar renda. Cadastro gratuito, em poucos minutos." image="/og/hubros-og-host.jpg" />
                             <HostSignup />
                         </>
                     } />
@@ -203,6 +207,7 @@ function App() {
             </main>
             {!bare && <Footer />}
             <CookieConsent />
+            <AppSheet />
         </>
     )
 }

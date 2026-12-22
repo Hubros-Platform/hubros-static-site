@@ -60,7 +60,8 @@ function useReveal() {
         if (!root || navigator.webdriver || !('IntersectionObserver' in window)) return
         // o que já está na tela fica visível: esconder para animar de novo faz a página piscar
         root.querySelectorAll('[data-reveal]').forEach((el) => {
-            if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in')
+            const r = el.getBoundingClientRect()
+            if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in')
         })
         root.classList.add('be--motion')
         const io = new IntersectionObserver((entries) => {

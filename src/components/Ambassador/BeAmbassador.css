@@ -223,7 +223,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .be *, .be *::before, .be *::after { animation: none !important; transition: none !important; }
-    .be--motion [data-reveal], }
+    .be--motion [data-reveal], .be--motion .be-step__media img { opacity: 1; transform: none; }
+}
 
 /* ─── Telefone e tablet ────────────────────────────────────────────────── */
 @media (max-width: 899px) {

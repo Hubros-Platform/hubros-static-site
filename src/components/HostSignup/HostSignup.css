@@ -241,19 +241,72 @@ textarea.hs-input { min-height: 112px; padding: .875rem 1rem; resize: vertical; 
     .hs-progress__n { display: none; }
 }
 
-/* ---- Prévia do card e QR do app: só no computador ---- */
-.hs-setup { display: flex; justify-content: center; align-items: flex-start; gap: 1.5rem; }
-.hs-setup > .hs-card { flex: 0 1 720px; min-width: 0; margin-left: 0; margin-right: 0; }
-.hs-preview { flex: 0 0 300px; position: sticky; top: calc(var(--nav-height) + 1rem); margin-top: 2rem; }
-.hs-preview__title { margin: 0 0 .5rem .5rem; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-secondary); }
-.hs-preview__card { padding: 8px; border-radius: 32px; background: rgba(255, 255, 255, .55); box-shadow: 0 12px 40px rgba(11, 11, 12, .1), inset 0 0 0 1px rgba(255, 255, 255, .7); }
+/* ---- Grade do protótipo: barra única, cartão largo e prévia ao lado ---- */
+.hs-page { padding: 14px 0 3rem; }
+.hs-shell { max-width: 1112px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px 24px; align-items: start; }
+.hs-bar, .hs-actions, .hs-preview__card {
+    background: rgba(255, 255, 255, .4); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%);
+    box-shadow: 0 12px 40px rgba(11, 11, 12, .1), inset 0 0 0 1px rgba(255, 255, 255, .7), inset 0 0 24px rgba(255, 255, 255, .35);
+}
+.hs-bar { grid-column: 1 / -1; border-radius: 30px; padding: 10px 14px 12px; }
+.hs-bar__top { display: flex; justify-content: space-between; align-items: center; }
+.hs-brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 800; font-size: 19px; color: var(--color-text-primary); text-decoration: none; }
+.hs-brand img { border-radius: 50%; }
+.hs-bar__now { padding-right: 6px; font-size: 13px; color: var(--color-text-secondary); }
+.hs-bar .hs-progress { max-width: none; margin: 10px 0 0; gap: 6px; list-style: none; padding: 0; }
+.hs-bar .hs-progress li { font-size: 12px; text-align: center; }
+.hs-bar .hs-progress li::before { height: 6px; margin-bottom: 7px; }
+.hs-bar .hs-progress li[aria-current="step"]::before { background: var(--color-gold); }
+.hs-col, .hs-shell > .hs-card { grid-column: 1; min-width: 0; }
+.hs-shell .hs-card { max-width: none; margin: 0; padding: 34px; }
+.hs-h1 { font-size: clamp(26px, 3.3vw, 35px); font-weight: 700; letter-spacing: -.028em; line-height: 1.1; margin: 0 0 10px; overflow-wrap: anywhere; }
+.hs-lead { color: var(--color-text-secondary); line-height: 1.5; margin: 0; }
+.hs-cardhead { margin-bottom: 22px; }
+.hs-shell .hs-group + .hs-group { margin-top: 1.25rem; padding-top: 0; border-top: 0; }
+.hs-shell .hs-row--cep { grid-template-columns: 1fr 1fr; }
+.hs-shell .hs-row--cep > :last-child { grid-column: auto; }
+.hs-shell .hs-input { border-radius: 18px; min-height: 50px; }
+.hs-shell .hs-stack { margin-top: 1.25rem; }
+.hs-shell .hs-form-error { margin-top: 1.25rem; }
+/* barra de botões solta embaixo do cartão */
+.hs-shell .hs-actions { flex-wrap: nowrap; margin-top: 14px; padding: 9px 9px 9px 24px; border: 0; border-radius: 99px; }
+.hs-shell .hs-actions .hs-submit { margin-left: auto; min-height: 50px; font-size: 15px; }
+.hs-shell .hs-card > .hs-actions { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; margin-top: 1.5rem; }
+.hs-shell .hs-actions--stack { flex-direction: column; align-items: stretch; padding: 9px; border-radius: 34px; }
+.hs-shell .hs-actions--stack .hs-submit { margin: 0; width: 100%; }
+.hs-shell .hs-alt { margin-top: .75rem; text-align: center; }
+
+/* ---- Prévia do card e QR do app ---- */
+.hs-preview { grid-column: 2; grid-row: 2; position: sticky; top: 16px; }
+.hs-preview__title { margin: 4px 0 10px 8px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--color-text-secondary); }
+.hs-preview__card { padding: 8px; border-radius: 32px; }
 .hs-preview__card img, .hs-preview__empty { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 26px; }
 .hs-preview__empty { display: grid; place-items: center; background: rgba(214, 187, 135, .2); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
-.hs-preview__body { display: flex; flex-direction: column; gap: .2rem; padding: .9rem .8rem .6rem; overflow-wrap: anywhere; }
+.hs-preview__body { display: flex; flex-direction: column; gap: .2rem; padding: 16px 14px 12px; overflow-wrap: anywhere; }
+.hs-preview__body strong { font-size: 18px; }
 .hs-preview__body span { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 .hs-preview__body b { margin-top: .5rem; }
 .hs-app { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; }
 .hs-qr { margin: 1.25rem 0 0; text-align: center; }
 .hs-qr img { display: block; margin: 0 auto .5rem; border-radius: 16px; }
-@media (max-width: 1080px) { .hs-preview { display: none; } .hs-setup > .hs-card { margin-left: auto; margin-right: auto; flex-basis: 100%; max-width: 720px; } }
-@media (max-width: 760px) { .hs-qr { display: none; } }
+@media (max-width: 860px) {
+    .hs-shell { grid-template-columns: minmax(0, 1fr); }
+    .hs-preview { display: none; }
+    .hs-shell .hs-card { padding: 24px 18px; border-radius: 32px; }
+    .hs-bar .hs-progress li { font-size: 0; }
+    .hs-bar .hs-progress li::before { margin-bottom: 0; }
+    .hs-qr { display: none; }
+    .hs-shell .hs-actions { padding-left: 18px; flex-direction: row; }
+    .hs-shell .hs-actions .hs-submit { width: auto; }
+    .hs-shell .hs-actions--stack { flex-direction: column; padding: 9px; }
+    .hs-shell .hs-actions--stack .hs-submit { width: 100%; }
+}
+
+/* a barra de botões acompanha a rolagem, como no protótipo; no celular fica no fluxo para não cobrir as listas */
+@media (min-width: 861px) {
+    .hs-shell .hs-col > .hs-actions { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 8; }
+    .hs-shell .hs-col > .hs-card:focus-within { z-index: 9; }
+}
+
+/* telas sem prévia (ex.: a final): o cartão fica no centro */
+.hs-shell:not(:has(.hs-preview)) > :is(.hs-col, .hs-card) { grid-column: 1 / -1; width: 100%; max-width: 760px; justify-self: center; }

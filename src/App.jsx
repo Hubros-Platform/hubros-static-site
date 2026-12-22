@@ -59,6 +59,8 @@ const WEBSITE_SCHEMA = {
 
 function App() {
     const location = useLocation();
+    // O cadastro tem barra própria (marca + etapas): sem menu nem rodapé do site.
+    const bare = location.pathname.startsWith('/cadastrar-espaco');
 
     // Pixel da Meta: o PageView da primeira carga sai do /meta-pixel.js; aqui só as trocas de rota.
     const firstRoute = useRef(true);
@@ -106,7 +108,7 @@ function App() {
                 <div className="blob blob-gold-2"></div>
             </div>
             <ScrollToTop />
-            <Navbar />
+            {!bare && <Navbar />}
             <main>
                 <Routes>
                     <Route path="/" element={
@@ -199,7 +201,7 @@ function App() {
                     <Route path="/a/:code" element={<AmbassadorLanding />} />
                 </Routes>
             </main>
-            <Footer />
+            {!bare && <Footer />}
             <CookieConsent />
         </>
     )

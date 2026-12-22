@@ -28,10 +28,29 @@ function Shell({ children, onLogout, sub }) {
     )
 }
 
+// Conta de host: avisa ANTES do formulário (o servidor diz no GET /affiliates/me) e explica o porquê.
+// Exceção existe, mas é decisão da equipe: por isso o contato.
+function HostNotice() {
+    return (
+        <div className="hs-card hs-card--narrow am-host" role="status">
+            <p className="am-host__eyebrow">Sua conta é de host</p>
+            <h2 className="am-host__title">Quem é host não participa do programa de embaixadores</h2>
+            <p className="hs-text">
+                A comissão do embaixador sai da mesma taxa que a Hubros cobra das reservas. Por isso, quem recebe
+                reservas como host fica de fora do programa. Seus espaços e recebimentos continuam normais no app.
+            </p>
+            <p className="hs-text">Tem uma ideia de parceria ou quer conversar sobre isso? Fale com a gente.</p>
+            <div className="am-cta">
+                <a className="btn btn-primary hs-submit" href="mailto:contato@hubros.com.br?subject=Programa%20de%20embaixadores%20(conta%20de%20host)">Falar com a Hubros</a>
+            </div>
+        </div>
+    )
+}
+
 // /embaixador/: entrar, pedir para ser embaixador e, depois de aprovado, ativar a carteira e acompanhar os números.
 // O login depende de um app client próprio do site (ver config/affiliates.js); sem ele a página mostra "em breve".
 export default function AmbassadorPanel() {
-    const [phase, setPhase] = useState('loading')   // loading | out | none | me
+    const [phase, setPhase] = useState('loading')   // loading | out | none | host | me
     const [me, setMe] = useState(null)
     const [tab, setTab] = useState(null)
     const [error, setError] = useState('')
@@ -52,7 +71,7 @@ export default function AmbassadorPanel() {
             setMe(data); setPhase('me')
             setTab((t) => t || (data.status === 'APPROVED' && data.recipientStatus !== 'active' ? 'wallet' : 'summary'))
         } catch (e) {
-            if (e.status === 404) { setMe(null); setPhase('none') } else if (e.status !== 401) { setError(describeApiError(e)); setPhase('me') }
+            if (e.status === 404) { setMe(null); setPhase(e.body?.eligible === false && e.body?.reason === 'host' ? 'host' : 'none') } else if (e.status !== 401) { setError(describeApiError(e)); setPhase('me') }
         }
     }, [call])
 
@@ -90,8 +109,9 @@ export default function AmbassadorPanel() {
     }
     if (phase === 'loading') return <Shell><p className="hs-text" role="status" style={{ textAlign: 'center' }}>Carregando…</p></Shell>
     if (phase === 'out') return <Shell sub="Entre ou crie a sua conta para pedir para ser embaixador."><AuthCard onSignedIn={loadMe} initialError={authError} /></Shell>
+    if (phase === 'host') return <Shell onLogout={logout}><HostNotice /></Shell>
     if (phase === 'none') {
-        return <Shell onLogout={logout} sub="Conte um pouco sobre você e sobre como pretende divulgar."><RequestForm call={call} onSent={loadMe} /></Shell>
+        return <Shell onLogout={logout} sub="Conte um pouco sobre você e sobre como pretende divulgar."><RequestForm call={call} onSent={loadMe} onHost={() => setPhase('host')} /></Shell>
     }
 
     if (error) return <Shell onLogout={logout}><p className="hs-form-error" role="alert">{error}</p></Shell>

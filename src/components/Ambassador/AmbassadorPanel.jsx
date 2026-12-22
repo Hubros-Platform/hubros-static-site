@@ -7,6 +7,7 @@ import AuthCard, { goSocial } from './AuthCard'
 import { CommissionsTab, LinksTab, Summary } from './Dashboard'
 import RequestForm from './RequestForm'
 import Wallet from './Wallet'
+import { entrar, irAoErro } from '../../lib/leitura'
 import './Ambassador.css'
 
 const TABS = [['wallet', 'Carteira'], ['summary', 'Resumo'], ['links', 'Meus links'], ['commissions', 'Comissões']]
@@ -93,6 +94,11 @@ export default function AmbassadorPanel() {
             .then(() => loadMe())
             .catch((e) => { setAuthError(e.message); setPhase('out') })
     }, [loadMe])
+
+    // tela nova começa do topo; aba nova entra suave sem mover a página
+    useEffect(() => { if (phase !== 'loading') { window.scrollTo({ top: 0, behavior: 'instant' }); entrar('.am-page .hs-card') } }, [phase])
+    useEffect(() => { entrar('.am-page [role=tabpanel]') }, [tab])
+    useEffect(() => irAoErro(), [])
 
     const logout = () => { clearSession(window.sessionStorage); setMe(null); setTab(null); setPhase('out') }
     const onWalletStatus = useCallback((status) => setMe((m) => (m && m.recipientStatus !== status ? { ...m, recipientStatus: status } : m)), [])

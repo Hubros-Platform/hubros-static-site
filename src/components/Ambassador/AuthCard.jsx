@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { entrar } from '../../lib/leitura'
 import { COGNITO_REGION, COGNITO_WEB_CLIENT_ID } from '../../config/hostSignup'
 import { confirmSignUp, resendConfirmationCode, signUp, CognitoError } from '../../lib/cognito'
 import { isValidEmail, mapAuthError, normalizeEmail, passwordError } from '../../lib/hostSignup'
@@ -44,6 +45,15 @@ export default function AuthCard({ onSignedIn, initialError = '' }) {
     const [info, setInfo] = useState('')
 
     const onChange = (e) => { setForm((f) => ({ ...f, [e.target.name]: e.target.value })); setErrors((er) => ({ ...er, [e.target.name]: undefined })) }
+    // ao alternar entre entrar, criar conta e confirmar, o começo do cartão fica à vista
+    const card = useRef(null)
+    const first = useRef(true)
+    useEffect(() => {
+        if (first.current) { first.current = false; return }
+        entrar('.am-page .hs-card')
+        const top = card.current?.getBoundingClientRect().top
+        if (top < 90 || top > window.innerHeight / 2) card.current.scrollIntoView({ behavior: 'smooth' })
+    }, [mode])
     const go = (next) => { setMode(next); setErrors({}); setFormError(''); setInfo('') }
 
     const login = async (email, password) => {
@@ -116,7 +126,7 @@ export default function AuthCard({ onSignedIn, initialError = '' }) {
     }
 
     return (
-        <div className="hs-card hs-card--narrow">
+        <div className="hs-card hs-card--narrow am-auth" ref={card}>
             {mode === 'login' && (
                 <form onSubmit={submitLogin} noValidate>
                     <h2 className="hs-card__title">Entrar</h2>

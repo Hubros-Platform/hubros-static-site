@@ -16,7 +16,7 @@ export default function AppPreview() {
                             <span className="text-gradient">com poucos toques</span>
                         </h2>
                         <p className="ap__desc">
-                            No Hubros, você descobre espaços próximos, filtra pela categoria
+                            Na Hubros, você descobre espaços próximos, filtra pela categoria
                             ideal e vê o preço por hora ou dia, tudo antes de reservar.
                         </p>
 

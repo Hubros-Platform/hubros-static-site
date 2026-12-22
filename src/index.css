@@ -465,3 +465,6 @@ button {
   @view-transition { navigation: none; }
   .page-enter, .rota-sem-html #root > * { animation: none; }
 }
+
+/* âncora sem respiro próprio: não esconder o começo atrás do menu fixo */
+#spaces { scroll-margin-top: calc(var(--nav-height) + 1rem); }

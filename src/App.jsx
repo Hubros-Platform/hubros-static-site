@@ -71,6 +71,8 @@ function App() {
     }, [location.pathname]);
 
     useLayoutEffect(() => {
+        // no prerender o HTML tem de sair com tudo visível
+        if (navigator.webdriver) return;
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
@@ -88,12 +90,16 @@ function App() {
             .section-title, .section-subtitle, .section-tag,
             .card, .feat-card, .hiw__step, .hiw__visual, 
             .hero__content > *, .hero__qr-card, .cta__box > *,
-            .host-banner__inner > *, .footer-grid > *
+            .host-banner__inner > *, .footer-grid > *,
+            .home-label, .home-h2, .home-lead, .spaces__grid li, .spaces__all, .features__item,
+            .hiw__steps > *, .faq__item, .amb-band__cta, .amb-band__visual, .forhosts__title,
+            .forhosts__row > *, .cta__inner > *
         `);
         
         revealElements.forEach((el) => {
             // o que já está na tela fica como está: esconder para animar de novo faz a página piscar
             if (el.getBoundingClientRect().top < window.innerHeight) return;
+            if (el.closest('.be, .hs-shell, .am-page')) return; // têm entrada própria
             el.classList.add('reveal-node');
             observer.observe(el);
         });

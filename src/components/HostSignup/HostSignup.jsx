@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
 import StoreBadges from '../StoreBadges/StoreBadges'
+import { entrar, irAoErro } from '../../lib/leitura'
 import './HostSignup.css'
 import {
     COGNITO_REGION, COGNITO_WEB_CLIENT_ID, HOST_SIGNUP_ENABLED, TURNSTILE_SITE_KEY,
@@ -106,7 +107,8 @@ function HostSignupForm() {
         return () => clearTimeout(timer)
     }, [cooldown])
 
-    useEffect(() => { window.scrollTo(0, 0) }, [step])
+    useEffect(() => { window.scrollTo(0, 0); entrar('.hs-shell .hs-card') }, [step, setupStep])
+    useEffect(() => irAoErro(), [])
 
     // Atividades vêm do mesmo lugar que nos apps.
     const loadConfig = () => {

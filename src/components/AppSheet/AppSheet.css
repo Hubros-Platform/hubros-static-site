@@ -4,10 +4,12 @@
     background: #0B0B0C; color: #F5F3ED; border-radius: 28px 28px 0 0;
     animation: appsheet-up .55s cubic-bezier(.2, .8, .2, 1) both;
 }
-/* esmaece a página acima da folha, sem bloquear o toque */
+/* esmaece a página acima da folha, sem bloquear o toque. Desce até atrás dos cantos arredondados,
+   senão a página clara aparece nas curvas como uma borda branca */
 .appsheet::before {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 140px; pointer-events: none;
-    background: linear-gradient(transparent, rgba(11, 11, 12, .45));
+    content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 28px); height: 168px;
+    z-index: -1; pointer-events: none;
+    background: linear-gradient(transparent, rgba(11, 11, 12, .45) 140px);
 }
 .appsheet__top { display: flex; align-items: center; gap: 1rem; }
 .appsheet__top img { border-radius: 16px; box-shadow: 0 0 0 1px rgba(245, 243, 237, .2); }

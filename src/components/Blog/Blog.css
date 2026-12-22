@@ -753,3 +753,7 @@
 .blog-post__content a { text-underline-offset: .2em; }
 .blog-search-box input { min-height: 44px; }
 .blog-post__toc-item a { display: flex; align-items: center; min-height: 44px; }
+
+/* data e categoria não quebram no meio; se faltar espaço, a categoria desce inteira */
+.blog-card__meta { flex-wrap: wrap; }
+.blog-card__meta > * { white-space: nowrap; }

@@ -31,7 +31,7 @@ export default function About() {
                             A <span className="about__vision-highlight">Hubros</span> nasceu justamente para resolver esse desequilíbrio. Através da economia compartilhada, transformamos espaços ociosos em oportunidades reais. Democratizamos o acesso a infraestruturas premium para quem precisa trabalhar ou atender, pagando estritamente pelo tempo que usar.
                         </p>
                         <p className="about__vision-text">
-                            É um ecossistema inteligente onde todos ganham: profissionais e empresas podem reduzir seus custos fixos em até 80%, e o anfitrião transforma um espaço vazio em uma nova, segura e constante fonte de renda.
+                            É um ecossistema inteligente onde todos ganham: profissionais e empresas podem reduzir seus custos fixos em até 80%, e o host transforma um espaço vazio em uma nova, segura e constante fonte de renda.
                         </p>
                     </div>
                 </section>
@@ -73,7 +73,7 @@ export default function About() {
                         <h2>Faça parte do <br/><span className="text-gradient">futuro do trabalho.</span></h2>
                         <div className="about__statement-line"></div>
                         <p>
-                            Seja você um profissional ou uma equipe buscando o seu próximo palco, ou um anfitrião pronto para abrir suas portas. A Hubros é o ecossistema inovador feito para quem busca a liberdade de evoluir.
+                            Seja você um profissional ou uma equipe buscando o seu próximo palco, ou um host pronto para abrir suas portas. A Hubros é o ecossistema inovador feito para quem busca a liberdade de evoluir.
                         </p>
                     </div>
                 </section>

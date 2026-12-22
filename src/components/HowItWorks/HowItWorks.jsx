@@ -25,7 +25,7 @@ export default function HowItWorks() {
                         <h2 className="home-h2">Reserve em 3 passos.</h2>
                     </div>
                     <p className="home-lead">
-                        No Hubros, você descobre espaços próximos, filtra pela categoria ideal e vê o preço por hora ou dia, tudo antes de reservar.
+                        Na Hubros, você descobre espaços próximos, filtra pela categoria ideal e vê o preço por hora ou dia, tudo antes de reservar.
                     </p>
                 </div>
 

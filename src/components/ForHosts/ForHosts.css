@@ -71,3 +71,5 @@
     .forhosts__perks li { padding-top: 1.25rem; padding-bottom: 1.25rem; font-size: .9375rem; }
     .forhosts__num { margin-bottom: .5rem; }
 }
+
+@media (max-width: 720px) { .forhosts__cta small { width: 100%; text-align: center; } }

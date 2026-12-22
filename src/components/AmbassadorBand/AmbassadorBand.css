@@ -25,3 +25,10 @@
     .amb-band__grid { grid-template-columns: 1fr; }
     .amb-band__visual img { width: 82%; }
 }
+
+/* celular: botão na largura toda e o link centralizado embaixo dele */
+@media (max-width: 720px) {
+    .amb-band__cta { flex-direction: column; align-items: stretch; gap: .5rem; }
+    .amb-band__btn { justify-content: center; }
+    .amb-band__link { align-self: center; display: inline-flex; align-items: center; min-height: 44px; }
+}

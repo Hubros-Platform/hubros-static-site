@@ -261,3 +261,9 @@
 
     .be-close .btn { width: 100%; }
 }
+
+/* celular: link secundário centralizado sob o botão */
+@media (max-width: 899px) {
+    .be-hero__cta, .be-new__cta { flex-direction: column; align-items: stretch; gap: .75rem; }
+    .be-hero__cta .be-textlink, .be-new__cta .be-textlink { align-self: center; }
+}

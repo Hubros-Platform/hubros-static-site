@@ -66,6 +66,7 @@ function useTurnstile(active, setToken) {
             if (cancelled || !containerRef.current) return
             widgetId = turnstile.render(containerRef.current, {
                 sitekey: TURNSTILE_SITE_KEY,
+                size: 'flexible',
                 callback: setToken,
                 'expired-callback': () => setToken(''),
                 'error-callback': () => setToken(''),
@@ -200,7 +201,7 @@ function HostSignupForm() {
         event.preventDefault()
         const found = validateSpaceStep(form)
         setErrors(found)
-        if (['street', 'district', 'city', 'state'].some((k) => found[k])) setShowAddress(true)
+        if (!found.zipCode && ['street', 'district', 'city', 'state'].some((k) => found[k])) setShowAddress(true)
         if (Object.keys(found).length === 0) { setApiError(''); setStep('account') }
     }
 
@@ -348,7 +349,7 @@ function HostSignupForm() {
                                     <input id="name" name="name" className="hs-input" value={form.name} onChange={onChange}
                                         maxLength={FIELD_LIMITS.name} placeholder="Ex.: Studio Equilíbrio, Consultório Vida" autoComplete="off" />
                                 </Field>
-                                <Chips label="Categoria" options={CATEGORIES.map((c) => ({ value: c, label: c }))} selected={[form.categoria]}
+                                <Chips className="hs-cat" label="Categoria" options={CATEGORIES.map((c) => ({ value: c, label: c }))} selected={[form.categoria]}
                                     onToggle={onCategoriaChange} error={errors.categoria} />
                                 {form.categoria && !config && (
                                     <p className="hs-hint hs-center" role="status">
@@ -374,7 +375,7 @@ function HostSignupForm() {
                                     <Field id="zipCode" label="CEP" error={errors.zipCode}
                                         hint={cepStatus === 'loading' ? 'Buscando endereço…'
                                             : cepStatus === 'notfound' ? 'Não achamos esse CEP. Preencha o endereço à mão.'
-                                                : 'Com o CEP, a gente preenche rua, bairro e cidade.'}>
+                                                : 'Preenche o endereço.'}>
                                         <input id="zipCode" name="zipCode" className="hs-input" value={form.zipCode} onChange={onCepChange}
                                             inputMode="numeric" placeholder="00000-000" autoComplete="postal-code" />
                                     </Field>
@@ -425,8 +426,8 @@ function HostSignupForm() {
                                 <span />
                                 <button type="submit" className="btn btn-primary hs-submit">Continuar</button>
                             </div>
-                            <p className="hs-alt">Já começou? <button type="button" className="hs-link-button" onClick={() => { setApiError(''); setStep('login') }}>Entrar</button>
-                                {' '}Prefere falar com a gente? <a href={WAITLIST_URL}>Fale com a equipe</a></p>
+                            <p className="hs-alt"><span>Já começou? <button type="button" className="hs-link-button" onClick={() => { setApiError(''); setStep('login') }}>Entrar</button></span>
+                                {' '}<span>Prefere falar com a gente? <a href={WAITLIST_URL}>Fale com a equipe</a></span></p>
                         </form>
                         <Preview name={form.name} category={form.categoria} place={[form.district, form.city].filter(Boolean).join(', ')} />
                     </>
@@ -502,7 +503,7 @@ function HostSignupForm() {
                                     {loading ? 'Confirmando…' : 'Confirmar código'}
                                 </button>
                                 <button type="button" className="hs-link-button" onClick={handleResend} disabled={cooldown > 0}>
-                                    {cooldown > 0 ? <>Reenviar código em <span className="hs-tabular">{cooldown}</span>s</> : 'Reenviar código'}
+                                    {cooldown > 0 ? <span>Reenviar código em <span className="hs-tabular">{cooldown}</span>s</span> : 'Reenviar código'}
                                 </button>
                                 <button type="button" className="hs-link-button" onClick={() => { setApiError(''); setStep('account') }}>
                                     Corrigir e-mail

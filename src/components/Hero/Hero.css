@@ -3,8 +3,9 @@
 /* Título rotativo: altura reservada para duas linhas, assim a troca de frase
    não empurra a página. No mobile a frase mais longa quebra em três. */
 .hero__title {
-    font-size: var(--fs-display); font-weight: 800; line-height: .98; letter-spacing: -.05em;
-    margin-top: 1.5rem; min-height: calc(2 * .98em);
+    /* menor que o --fs-display: a frase principal tem 27 letras na segunda linha */
+    font-size: clamp(2.125rem, 1.2rem + 4vw, 4.5rem); font-weight: 800; line-height: 1.02; letter-spacing: -.045em;
+    margin-top: 1.5rem; min-height: calc(2 * 1.02em); text-wrap: balance;
 }
 .hero__phrase { display: block; transition: opacity .45s ease, transform .45s ease; }
 .hero__phrase.is-hidden { opacity: 0; transform: translateY(14px); }
@@ -26,7 +27,7 @@
 .hero__trust svg { flex: none; }
 
 /* O canvas é transparente e sobe ao lado da 2ª linha do título. */
-.hero__phone { height: 560px; margin-top: -7rem; position: relative; }
+.hero__phone { height: 560px; margin-top: -4rem; position: relative; }
 
 /* ---- Dois caminhos ---- */
 .paths {
@@ -60,7 +61,7 @@
 }
 
 @media (max-width: 720px) {
-    .hero__title { min-height: calc(3 * .98em); }
+    .hero__title { min-height: calc(3 * 1.02em); }
     .hero__grid { grid-template-columns: 1fr; }
     .hero__cta-group { flex-direction: column; }
     .hero__cta-group .btn { width: 100%; }

@@ -161,7 +161,8 @@ export default function IPhone3D({ screenshotSrc }) {
         );
         screen.position.z = frontZ + 0.002;
         phone.add(screen);
-        if (mounted) setLoaded(true);
+        renderer.render(scene, camera);
+        requestAnimationFrame(() => { if (mounted) setLoaded(true); });
       },
       undefined,
       (err) => { console.error('[IPhone3D] texture error:', err); if (mounted) setLoaded(true); },
@@ -315,15 +316,13 @@ export default function IPhone3D({ screenshotSrc }) {
         style={{
           position: 'absolute', inset: 0, width: '100%', height: '100%',
           display: 'block', zIndex: 1, cursor: 'grab',
+          opacity: loaded ? 1 : 0,
+          transform: loaded ? 'none' : 'translateY(36px) scale(.96)',
+          transition: 'opacity .9s ease, transform 1.1s cubic-bezier(.2,.8,.2,1)',
           // pan-y: no celular o dedo na vertical ainda rola a página; na horizontal gira o aparelho
           touchAction: 'pan-y'
         }}
       />
-      {!loaded && (
-        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 2, pointerEvents: 'none', color: '#888', fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase' }}>
-          Carregando...
-        </div>
-      )}
     </div>
   );
 }

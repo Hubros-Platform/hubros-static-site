@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { readdirSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -38,6 +38,35 @@ async function gotoWithRetry(page, url, tries = 3) {
 
 const ROUTES = ['/', '/ajuda', '/sobre', '/cookies', '/termos', '/privacidade', '/excluir-conta', '/trabalhe-conosco', '/lista-de-espera', '/seja-embaixador', '/blog', ...blogRoutes]
 
+// /cadastrar-espaco não é pré-renderizado (o formulário só existe no navegador), mas precisa de um
+// HTML próprio: quem monta a prévia do link no WhatsApp não roda JavaScript e veria a da home.
+// data-rh deixa o react-helmet substituir estas tags em vez de duplicar.
+function cadastroHtml(shell) {
+    const title = 'Cadastre seu espaço | Hubros'
+    const description = 'Seu espaço vazio pode virar renda. Cadastro gratuito, em poucos minutos.'
+    const url = 'https://hubros.com.br/cadastrar-espaco/'
+    const image = 'https://hubros.com.br/og/hubros-og-host.jpg'
+    const meta = (attr, key, value) => `<meta data-rh="true" ${attr}="${key}" content="${value}">`
+    const tags = [
+        meta('name', 'description', description),
+        meta('property', 'og:type', 'website'),
+        meta('property', 'og:title', title),
+        meta('property', 'og:description', description),
+        meta('property', 'og:url', url),
+        meta('property', 'og:image', image),
+        meta('property', 'og:image:width', '1200'),
+        meta('property', 'og:image:height', '630'),
+        meta('name', 'twitter:title', title),
+        meta('name', 'twitter:description', description),
+        meta('name', 'twitter:image', image),
+        `<link data-rh="true" rel="canonical" href="${url}">`,
+    ].join('\n    ')
+    return shell
+        .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+        .replace('</head>', () => `    ${tags}\n  </head>`)
+        .replace('<html lang="pt-BR">', '<html lang="pt-BR" class="rota-sem-html">')
+}
+
 async function waitForServer(url, timeoutMs = 20000) {
     const start = Date.now()
     while (Date.now() - start < timeoutMs) {
@@ -61,6 +90,8 @@ async function main() {
 
     try {
         await waitForServer(ORIGIN)
+        // o HTML cru do Vite, antes de a home pré-renderizada o sobrescrever
+        const shell = await readFile(join(DIST, 'index.html'), 'utf8')
 
         const browser = await puppeteer.launch({
             executablePath: CHROME,
@@ -73,6 +104,8 @@ async function main() {
             // Aba nova por rota: o PDF embutido em Termos e Privacidade deixa conexão pendurada,
             // e numa aba reaproveitada isso contaminava todas as páginas seguintes.
             const page = await browser.newPage()
+            // Sem isto o aviso de cookies entra aberto no HTML publicado e pisca para quem já respondeu.
+            await page.evaluateOnNewDocument(() => localStorage.setItem('hubros_cookie_consent', 'essential'))
             await gotoWithRetry(page, ORIGIN + route)
             // Garante que o React montou e o Helmet definiu o <title>.
             await page.waitForFunction(
@@ -83,9 +116,14 @@ async function main() {
             await page.waitForNetworkIdle({ idleTime: 500, timeout: 8000 }).catch(() => {
                 console.warn(`⚠ prerender ${route}: rede não ficou ociosa em 8s, seguindo com o HTML já montado`)
             })
-            const html = await page.evaluate(
+            let html = await page.evaluate(
                 () => '<!doctype html>\n' + document.documentElement.outerHTML
             )
+            // O HTML da home também é o que o servidor entrega para as rotas sem arquivo próprio
+            // (/cadastrar-espaco, /embaixador, /a/<código>): nelas, esvazia antes de a home aparecer.
+            if (route === '/') {
+                html = html.replace('</body>', () => `<script>if(!/^\\/(index\\.html)?$/.test(location.pathname)){document.getElementById('root').innerHTML='';document.documentElement.classList.add('rota-sem-html')}</script></body>`)
+            }
             const outPath =
                 route === '/' ? join(DIST, 'index.html') : join(DIST, route, 'index.html')
             await mkdir(dirname(outPath), { recursive: true })
@@ -93,6 +131,10 @@ async function main() {
             await page.close().catch(() => {})
             console.log(`✓ prerender ${route} → ${outPath.replace(DIST, 'dist')}`)
         }
+
+        await mkdir(join(DIST, 'cadastrar-espaco'), { recursive: true })
+        await writeFile(join(DIST, 'cadastrar-espaco', 'index.html'), cadastroHtml(shell), 'utf8')
+        console.log('✓ cadastrar-espaco (só cabeçalho)')
 
         // Gera o sitemap.xml automaticamente.
         // ROUTES são as rotas do React (pré-renderizadas acima). STATIC_PAGES são

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, buildLink, formatBRL, normalizeCode, SIM_DEFAULTS, simulateSplit } from '../../lib/affiliates'
 import { CATEGORY_ART, NewSpaceArt, TermsArt, WindowTimeline } from './BeArt'
@@ -54,9 +54,14 @@ const brl = (reais) => formatBRL(Math.round(Number(reais) * 100))
 
 /** Entrada das partes de cada seção (uma vez, ao aparecer). Sem script, tudo já está visível. */
 function useReveal() {
-    useEffect(() => {
+    useLayoutEffect(() => {
         const root = document.querySelector('.be')
-        if (!root || !('IntersectionObserver' in window)) return
+        // no prerender (navegador automatizado) o HTML tem de sair com tudo visível
+        if (!root || navigator.webdriver || !('IntersectionObserver' in window)) return
+        // o que já está na tela fica visível: esconder para animar de novo faz a página piscar
+        root.querySelectorAll('[data-reveal]').forEach((el) => {
+            if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in')
+        })
         root.classList.add('be--motion')
         const io = new IntersectionObserver((entries) => {
             entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target) } })

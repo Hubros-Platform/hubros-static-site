@@ -1,7 +1,7 @@
 import { APP_STORE_URL } from '../StoreBadges/StoreBadges'
 import './Spaces.css'
 
-// Espaços no ar em prod (out/2026): completos, ligados e com carteira ativa em
+// Espaços no ar em prod (dez/2026): completos, ligados e com carteira ativa em
 // prod-coworking-spaces. category/subcategory = `categoria`/`subcategoria` do item.
 // Fotos = capa do app recortada em 4:5 em public/spaces/.
 // Lista fixa de propósito, para entrar no HTML pré-renderizado; atualizar à mão
@@ -38,6 +38,22 @@ const SPACES = [
         place: 'Jardim Promissão, São Paulo',
         pricePerHour: 50,
         photo: '/spaces/integrar.jpg',
+    },
+    {
+        name: 'Sala Jardins',
+        category: 'Escritório e Negócios',
+        subcategory: 'Sala de reunião',
+        place: 'Jardim Paulista, São Paulo',
+        pricePerHour: 70,
+        photo: '/spaces/sala-jardins.jpg',
+    },
+    {
+        name: 'ShareSpaceCoworking',
+        category: 'Escritório e Negócios',
+        subcategory: 'Sala de reunião',
+        place: 'Freguesia, Rio de Janeiro',
+        pricePerHour: 70,
+        photo: '/spaces/sharespace.jpg',
     },
 ]
 

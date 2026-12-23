@@ -413,12 +413,14 @@ button {
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-  will-change: opacity, transform;
 }
 
+/* Depois de entrar, o bloco volta a ser conteúdo comum. Sem will-change e com
+   transform: none ele não fica numa camada de composição própria, que o Safari
+   do iPhone chegava a pintar por cima do menu fixo. */
 .reveal-node.reveal-active {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 /* ---- Foco visível (teclado) ---- */

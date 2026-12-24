@@ -299,7 +299,7 @@ function HostSignupForm() {
                     <section className="hs-card">
                             <CardHead title="Esse e-mail já tem cadastro." sub="Para não misturar contas, o cadastro pelo site só cria e-mails novos." />
                             <h2 className="hs-card__title">Entre no app com {email}</h2>
-                            <p className="hs-text">Use a senha que você criou. Se você começou o cadastro aqui e não chegou a confirmar o e-mail, o app pede o código na hora e, depois de confirmar, o espaço que você preencheu aparece em Meus espaços.</p>
+                            <p className="hs-text">Entre do mesmo jeito que você criou a conta: com a senha, ou pelo botão do Google ou da Apple. Se você começou o cadastro aqui e não chegou a confirmar o e-mail, o app pede o código na hora e, depois de confirmar, o espaço que você preencheu aparece em Meus espaços.</p>
                             <p className="hs-text">Se o e-mail já estava confirmado, o espaço que você acabou de preencher não foi salvo: cadastre por lá, é rápido.</p>
                             <StoreBadges className="hs-stores" idPrefix="hs-exists" />
                             <div className="hs-actions hs-actions--start">

@@ -193,3 +193,12 @@ test('o backend aceita e rotula todas as opções de "como conheceu"', () => {
     assert.deepEqual(accepted, HEARD_FROM.map((o) => o.value))
     for (const { value } of HEARD_FROM) assert.ok(labels.includes(`'${value}':`), value)
 })
+
+test('e-mail que já entra com Google/Apple não vira erro de verificação de segurança', () => {
+    const erro = (msg) => mapAuthError({ name: 'CognitoError', code: 'UserLambdaValidationException', message: msg })
+    const so = erro('PreSignUp failed with error Esse e-mail já entra com Google.')
+    assert.equal(so.kind, 'social')
+    assert.equal(so.message, 'Esse e-mail já entra com Google. Toque em “Entrar com Google”.')
+    assert.equal(erro('PreSignUp failed with error Esse e-mail já entra com Google ou Apple.').kind, 'social')
+    assert.equal(erro('PreSignUp failed with error Não foi possível validar o desafio.').kind, 'captcha')
+})

@@ -100,7 +100,7 @@ export default function AuthCard({ onSignedIn, initialError = '' }) {
         } catch (error) {
             const mapped = mapAuthError(error)
             if (mapped.kind === 'exists') { setFormError('Esse e-mail já tem conta na Hubros. Entre com ele.'); setMode('login') }
-            else setFormError(mapped.message)
+            else { setFormError(mapped.message); if (mapped.kind === 'social') setMode('login') }
         }
         setLoading(false)
     }

@@ -237,7 +237,7 @@ function HostSignupForm() {
     // o código e confirmam), então a orientação é uma só: entrar pelo app.
     const handleSignUpError = (error) => {
         const { kind, message } = mapAuthError(error)
-        if (kind === 'exists') { setApiError(''); setStep('exists'); return }
+        if (kind === 'exists' || kind === 'social') { setApiError(''); setStep('exists'); return }
         setApiError(message)
     }
 

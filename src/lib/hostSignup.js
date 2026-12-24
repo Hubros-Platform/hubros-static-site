@@ -199,7 +199,7 @@ export function buildSignUpRequest({ clientId, form, turnstileToken, entry }) {
     }
 }
 
-// kind: 'exists' | 'alreadyConfirmed' | 'code' | 'password' | 'throttle' | 'captcha' | 'network' | 'generic'
+// kind: 'exists' | 'alreadyConfirmed' | 'code' | 'password' | 'throttle' | 'captcha' | 'social' | 'network' | 'generic'
 export function mapAuthError(error) {
     if (!error || error.name !== 'CognitoError') {
         return { kind: 'network', message: 'Sem conexão. Verifique sua internet e tente de novo.' }
@@ -218,8 +218,12 @@ export function mapAuthError(error) {
         case 'TooManyRequestsException':
         case 'TooManyFailedAttemptsException':
             return { kind: 'throttle', message: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' }
-        case 'UserLambdaValidationException':
+        case 'UserLambdaValidationException': {
+            // recusa do PreSignUp para quem já entra com Google/Apple (lambda-register-user)
+            const social = text.match(/já entra com (Google ou Apple|Google|Apple)/)
+            if (social) return { kind: 'social', message: `Esse e-mail já entra com ${social[1]}. Toque em “Entrar com ${social[1].split(' ')[0]}”.` }
             return { kind: 'captcha', message: 'Não foi possível validar a verificação de segurança. Recarregue a página e tente de novo.' }
+        }
         case 'NotAuthorizedException':
             if (/confirmed/i.test(text)) return { kind: 'alreadyConfirmed', message: 'Esse e-mail já foi confirmado.' }
             return { kind: 'generic', message: 'Não foi possível concluir. Tente de novo.' }
